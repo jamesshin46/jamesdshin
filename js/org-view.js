@@ -5,11 +5,11 @@
 //   Role timeline (lanes on a shared time axis) · About · Skills · Performances (videos)
 //   Up next → the next page in playlist order, so the portfolio reads like an album sequence.
 
-import { getOrg, nextOrg, coversFor, viewCount } from './data.js';
+import { store, getOrg, nextOrg, coversFor, viewCount } from './data.js';
 import { el, present, reducedMotion, daysUntil, formatCompact } from './utils.js';
 import { icon } from './icons.js';
 import { setTopbar } from './topbar.js';
-import { revealOnScroll } from './ui.js';
+import { revealOnScroll, countUp, liveBadge } from './ui.js';
 import { heartButton } from './likes.js';
 import { playChapter, takePendingChapter, nowPlaying, openVideo } from './player.js';
 import {
@@ -237,7 +237,7 @@ function roleTimeline(org) {
 
   const now = ymIndex(nowYM());
   const rows = lanes.map((l, i) => {
-    const meta = [roleDatesLabel(l.r), durationLabel(roleMonths(l.r))].filter(Boolean).join(' · ');
+    const meta = [roleDatesLabel(l.r), org.hideDuration ? null : (l.r.length ?? durationLabel(roleMonths(l.r)))].filter(Boolean).join(' · ');
     let bar;
     if (l.start) {
       const s = ymIndex(l.start);
@@ -284,7 +284,6 @@ function aboutCard(org) {
   const facts = [
     present(org.location) && ['Location', org.location],
     ['Type', KIND_LABEL[org.kind] ?? 'Experience'],
-    orgTenure(org) && ['Time there', orgTenure(org)],
     present(org.website) && ['Website', el('a', { href: org.website, target: '_blank', rel: 'noopener' }, org.website.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, ''))]
   ].filter(Boolean);
   return el('section', { class: 'org-card', 'aria-labelledby': 'org-about-h' },
@@ -317,9 +316,43 @@ export function videoCard(cover) {
 function performances(org) {
   const covers = coversFor(org.id);
   if (!covers.length) return null;
+  const counted = covers.map(c => viewCount(c.youtubeId)).filter(Number.isFinite);
+  const total = counted.reduce((a, b) => a + b, 0);
   return el('section', { class: 'org-perf', 'aria-labelledby': 'org-perf-h' },
-    el('h2', { class: 'org-card-title', id: 'org-perf-h' }, 'Performances'),
+    el('div', { class: 'perf-head' },
+      el('h2', { class: 'org-card-title', id: 'org-perf-h' }, 'Performances'),
+      counted.length > 0 && el('p', { class: 'perf-total' },
+        countUp(el('strong', { class: 'num' }, '0'), total),
+        el('span', {}, ` total views across ${covers.length} ${covers.length === 1 ? 'cover' : 'covers'}`),
+        liveBadge(store.views.updatedAt))),
     el('ul', { class: 'video-row' }, covers.map(videoCard)));
+}
+
+/* ---------- Discography: one record per season; awards color the record's label ---------- */
+
+const PLACE = { 1: ['1st', 'gold'], 2: ['2nd', 'silver'], 3: ['3rd', 'bronze'] };
+
+function discography(org) {
+  const list = (Array.isArray(org.seasons) ? org.seasons : []).filter(x => present(x?.name));
+  if (!list.length) return null;
+  return el('section', { class: 'org-disco', 'aria-labelledby': 'org-disco-h' },
+    el('h2', { class: 'org-card-title', id: 'org-disco-h' }, 'Discography'),
+    el('ol', { class: 'disco-row' }, list.map((x, i) => {
+      const a = x.award && present(x.award.event) ? x.award : null;
+      const [place, metal] = a ? (PLACE[Number(a.place)] ?? [String(a.place ?? ''), 'bronze']) : ['', 'plain'];
+      return el('li', { class: `disco disco--${metal}`, style: { '--i': i } },
+        el('div', { class: 'disco-art', 'aria-hidden': 'true' },
+          el('span', { class: 'disco-vinyl' }, el('span', { class: 'disco-label' })),
+          el('span', { class: 'disco-sleeve' },
+            present(org.logo?.src) && el('img', { class: 'disco-logo', src: org.logo.src, alt: '', loading: 'lazy' }),
+            el('span', { class: 'micro disco-kicker' }, 'Season'),
+            el('span', { class: 'disco-num num' }, x.name))),
+        el('div', { class: 'disco-meta' },
+          el('p', { class: 'disco-title' }, `Season ${x.name}`),
+          present(x.term) && el('p', { class: 'disco-term' }, x.term),
+          a && el('p', { class: 'disco-award' }, el('span', { class: 'disco-dot', 'aria-hidden': 'true' }),
+            `${place} place · ${[a.event, a.year].filter(present).join(' ')}`)));
+    })));
 }
 
 /* ---------- Clubs that only exist at this school (e.g. Yonsei) ---------- */
@@ -390,7 +423,7 @@ export function renderOrgView(view, id) {
     el('div', { class: 'org-sheet' },
       head,
       el('div', { class: 'org-grid' },
-        el('div', { class: 'org-col' }, tl, performances(org), localClubs(org)),
+        el('div', { class: 'org-col' }, tl, discography(org), performances(org), localClubs(org)),
         el('div', { class: 'org-col org-col--side' }, roleTimeline(org), aboutCard(org), skillsCard(org))),
       upNext(org))));
 

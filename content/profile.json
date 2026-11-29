@@ -1,7 +1,21 @@
 {
   "name": "James Shin",
   "label": "PORTFOLIO",
-  "tagline": "Product, strategy & media. Finance + Data Science + CS @ NYU Stern. I build things people show up for — on screen and on stage.",
+  "_taglineHelp": "heroGenres = the words under your name (they light up one by one, like synced lyrics). heroStudy = your majors + school on the line below; org = the school page it links to.",
+  "heroGenres": [
+    "Product",
+    "Strategy",
+    "Media"
+  ],
+  "heroStudy": {
+    "majors": [
+      "Finance",
+      "Data Science",
+      "CS"
+    ],
+    "school": "NYU Stern",
+    "org": "nyu"
+  },
   "headshot": "assets/headshot.jpg",
   "aboutImage": "assets/about_photo.jpg",
   "cutout": "assets/headshot_cutout.avif",
@@ -25,13 +39,7 @@
     "thanksTitle": "Added to the queue, {name}!",
     "thanksBody": "Thanks for the rec. Now, here's my discography."
   },
-  "headlineStatFallback": "2.5M+ views across my dance covers & content",
-  "stats": [
-    "2.5M+ social views",
-    "20K+ followers",
-    "3.80 GPA",
-    "10 instruments"
-  ],
+  "stats": [],
   "resumeUrl": "assets/James_Shin_Resume.pdf",
   "metaDescription": "James Shin — product, strategy, and media. NYU Stern Finance + Data Science + Computer Science. Consulting at Strategy&, product strategy at Xing Fu Tang, data at Methix, and 2.5M+ views as a dance performer.",
   "searchKeywords": [

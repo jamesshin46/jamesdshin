@@ -75,6 +75,8 @@ export function orgDatesLabel(org) {
 }
 
 export function orgTenure(org) {
+  if (org.hideDuration) return null;
+  if (typeof org.length === 'string' && org.length) return org.length; // e.g. "2 days"
   const r = orgRange(org);
   if (!r || r.upcoming) return null;
   return durationLabel(Math.min(ymIndex(r.max), ymIndex(nowYM())) - ymIndex(r.min) + 1);

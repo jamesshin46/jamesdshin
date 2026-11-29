@@ -133,7 +133,8 @@ function normalizeViews(raw) {
   return {
     updatedAt: present(raw.updatedAt) ? raw.updatedAt : null,
     totalViews: Number.isFinite(raw.totalViews) ? raw.totalViews : null,
-    videos: obj(raw.videos)
+    videos: obj(raw.videos),
+    extraVideos: obj(raw.extraVideos)   // counted in totals, never shown as covers
   };
 }
 
@@ -201,7 +202,14 @@ export function hasLiveViews() {
 /** Sum of viewCount for every video in views.json, or null if there's no data. */
 export function youtubeTotal() {
   if (!hasLiveViews()) return null;
-  return Object.values(store.views.videos).reduce((sum, v) => sum + (Number.isFinite(v?.viewCount) ? v.viewCount : 0), 0);
+  const all = [...Object.values(store.views.videos), ...Object.values(store.views.extraVideos ?? {})];
+  return all.reduce((sum, v) => sum + (Number.isFinite(v?.viewCount) ? v.viewCount : 0), 0);
+}
+
+/** Views from countedPlaylists videos (not shown on the site, but part of the aggregate). */
+export function extraViews() {
+  const v = Object.values(store.views.extraVideos ?? {});
+  return { count: v.length, total: v.reduce((s, x) => s + (Number.isFinite(x?.viewCount) ? x.viewCount : 0), 0) };
 }
 
 export const getOrg = id => orgsById.get(id) ?? null;

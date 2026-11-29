@@ -2,7 +2,7 @@
 // timeline, Clubs, Education, Dance covers, Fans also like, About (record sleeve), Contact, footer.
 // Each experience / club / education entry opens its own album page (js/org-view.js).
 
-import { store, youtubeTotal, viewCount, hasLiveViews } from './data.js';
+import { store, viewCount, hasLiveViews, getOrg, extraViews } from './data.js';
 import { el, present, greetingKey, reducedMotion, toast, initials, listenUrl, daysUntil, formatNumber } from './utils.js';
 import { icon, verifiedBadge } from './icons.js';
 import { navigate } from './router.js';
@@ -94,7 +94,6 @@ function equalizer(count = 32) {
 }
 
 function hero(p) {
-  const total = youtubeTotal();
   const words = Array.isArray(p.heroMarquee) ? p.heroMarquee.filter(present) : [];
 
   const figure = el('div', { class: 'hero-figure' }, el('div', { class: 'hero-glow', 'aria-hidden': 'true' }));
@@ -113,15 +112,6 @@ function hero(p) {
     figure.append(img);
   }
 
-  const stat = el('p', { class: 'hero-stat' });
-  if (total != null) {
-    stat.append(
-      el('span', {}, countUp(el('strong', { class: 'num' }), total), ' YouTube views across my dance covers'),
-      liveBadge(store.views.updatedAt));
-  } else if (present(p.headlineStatFallback)) {
-    stat.append(p.headlineStatFallback);
-  }
-
   const badgeText = present(p.verifiedLabel) ? p.verifiedLabel : p.label;
 
   return el('header', { class: 'artist-hero' },
@@ -136,8 +126,39 @@ function hero(p) {
       fillAndReturn(el('p', { class: 'greeting', id: 'greeting' })),
       present(badgeText) && el('p', { class: 'verified' }, el('span', { class: 'verified-badge', html: verifiedBadge() }), badgeText),
       el('h1', { class: 'artist-name' }, p.name ?? ''),
-      present(p.tagline) && el('p', { class: 'hero-tagline' }, p.tagline),
-      stat));
+      heroGenres(p),
+      heroStudy(p)));
+}
+
+/** The three focus areas, lit word by word like synced lyrics when the page opens. */
+function heroGenres(p) {
+  const tags = (Array.isArray(p.heroGenres) ? p.heroGenres : []).filter(present);
+  if (!tags.length) return present(p.tagline) ? el('p', { class: 'hero-tagline' }, p.tagline) : null;
+  const parts = [];
+  tags.forEach((t, i) => {
+    if (i) parts.push(el('span', { class: 'lyric-star', 'aria-hidden': 'true', style: { '--i': i - 0.5 } }, '✦'));
+    parts.push(el('span', { class: 'lyric-word', style: { '--i': i } }, t));
+  });
+  return el('p', { class: 'hero-lyrics' }, parts);
+}
+
+/** "Finance + Data Science + CS @ NYU Stern", linking to the school's page. */
+function heroStudy(p) {
+  const s = p.heroStudy && typeof p.heroStudy === 'object' ? p.heroStudy : {};
+  const majors = (Array.isArray(s.majors) ? s.majors : []).filter(present);
+  if (!majors.length) return null;
+  const sep = ch => el('span', { class: 'study-sep', 'aria-hidden': 'true' }, ch);
+  const parts = [];
+  majors.forEach((m, i) => {
+    if (i) parts.push(sep('+'));
+    parts.push(el('span', { class: 'study-majors' }, m));
+  });
+  if (present(s.school)) parts.push(sep('@'), el('span', { class: 'study-school' }, s.school));
+  const label = `${majors.join(', ')}${present(s.school) ? ` at ${s.school}` : ''}`;
+  const org = present(s.org) ? getOrg(s.org) : null;
+  return org
+    ? el('a', { class: 'hero-study', href: `#/org/${encodeURIComponent(org.id)}`, 'aria-label': label }, parts)
+    : el('p', { class: 'hero-study', 'aria-label': label }, parts);
 }
 
 function fillAndReturn(node) {
@@ -214,11 +235,8 @@ function actionBar(p) {
   // Only show the résumé button once we know the PDF is actually there.
   if (resume) fetch(p.resumeUrl, { method: 'HEAD' }).then(r => { if (r.ok) resume.hidden = false; }).catch(() => {});
 
-  const contactBtn = el('button', { class: 'pill-btn', type: 'button', onClick: () => document.getElementById('contact')?.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth' }) },
-    el('span', { html: icon('mail', { size: 18 }) }), 'Contact');
-
   const icons = p.contact.links.map(l => el('a', {
-    class: 'icon-btn', href: l.url, 'aria-label': l.label, title: l.label,
+    class: 'icon-btn action-icon', href: l.url, 'aria-label': l.label, title: l.label,
     ...(l.type === 'email' ? {} : { target: '_blank', rel: 'noopener' }),
     html: icon(linkIcon(l.type))
   }));
@@ -228,8 +246,8 @@ function actionBar(p) {
       el('button', { class: 'play-xl', type: 'button', onClick: () => navigate('recap') },
         el('span', { class: 'play-xl-circle', html: icon('play') }),
         el('span', { class: 'play-xl-label' }, el('span', { class: 'micro' }, 'New'), el('span', {}, 'Play Recap'))),
-      resume, contactBtn,
-      el('div', { class: 'action-icons' }, icons)),
+      (icons.length > 0 || resume) && el('span', { class: 'action-divider', 'aria-hidden': 'true' }),
+      el('div', { class: 'action-icons' }, resume, icons)),
     p.stats.length > 0 && el('p', { class: 'artist-stats' }, p.stats.join(' · ')));
 }
 
@@ -321,7 +339,9 @@ function openCoversReel(it, color) {
     .sort((a, b) => (b.views ?? -1) - (a.views ?? -1));
   if (!covers.length) return;
   const max = Math.max(1, ...covers.map(c => c.views ?? 0));
-  const total = covers.reduce((sum, c) => sum + (c.views ?? 0), 0);
+  const extra = extraViews();
+  const total = covers.reduce((sum, c) => sum + (c.views ?? 0), 0) + extra.total;
+  const videoCount = covers.length + extra.count;
   const channels = new Set(covers.map(c => c.channel ?? c.crew).filter(present)).size;
 
   // Player: starts as a poster of the top cover; becomes a YouTube embed on play.
@@ -379,7 +399,7 @@ function openCoversReel(it, color) {
         el('h2', { class: 'h2' }, it.label),
         el('p', { class: 'reel-total' },
           live
-            ? [countUp(totalNode, total), ` views across ${covers.length} covers on multiple K-pop cover group channels `, liveBadge(store.views.updatedAt)]
+            ? [countUp(totalNode, total), ` views across ${videoCount} videos on multiple K-pop cover group channels `, liveBadge(store.views.updatedAt)]
             : `${covers.length} covers across ${channels > 1 ? 'multiple' : 'my'} K-pop cover group channels`))),
     present(it.detail) && el('p', { class: 'info-detail' }, it.detail),
     el('div', { class: 'theater' },

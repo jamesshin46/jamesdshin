@@ -790,3 +790,63 @@ a:hover .logo-orb--shelf { transform: scale(1.04); }
   .local-club { grid-template-columns: 64px minmax(0, 1fr); }
   .logo-orb--local { width: 64px; }
 }
+
+/* ---------- Performances total ---------- */
+.perf-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--s-2) var(--s-3); }
+.perf-total { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; color: var(--text-muted); font-size: 14px; }
+.perf-total strong { color: var(--text); font-size: 20px; font-weight: 700; font-family: var(--font-display); }
+
+/* ---------- Discography: season sleeves with a record sliding out; award = gold/silver record ---------- */
+.org-disco { display: grid; gap: var(--s-4); }
+.disco-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-5); }
+.disco {
+  --metal: #2a2a2e; --metal-dark: #0d0d0f; --shine: rgb(255 255 255 / 0.18);
+  display: grid; align-content: start; gap: var(--s-3);
+}
+.disco--gold   { --metal: #F2D27A; --metal-dark: #8F6A1C; --shine: #FFF6D8; }
+.disco--silver { --metal: #E3E7EC; --metal-dark: #747C87; --shine: #FFFFFF; }
+.disco--bronze { --metal: #E0A577; --metal-dark: #80461F; --shine: #FFE7D2; }
+.disco-art { position: relative; aspect-ratio: 1.45; }
+.disco-sleeve {
+  position: absolute; left: 0; top: 0; z-index: 1;
+  height: 100%; aspect-ratio: 1;
+  display: grid; grid-template-rows: auto 1fr auto auto; gap: 2px;
+  padding: 10%;
+  border-radius: 8px;
+  background:
+    radial-gradient(120% 90% at 0% 0%, rgb(255 255 255 / 0.18), transparent 55%),
+    linear-gradient(150deg, color-mix(in srgb, var(--c, var(--accent)) 90%, #fff 10%), color-mix(in srgb, var(--c, var(--accent)) 40%, #000));
+  box-shadow: 6px 0 18px rgb(0 0 0 / 0.45);
+}
+.disco-logo { width: 26%; aspect-ratio: 1; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 1.5px rgb(255 255 255 / 0.6); }
+.disco-kicker { grid-row: 3; color: rgb(255 255 255 / 0.72); }
+.disco-num { grid-row: 4; font-family: var(--font-display); font-size: clamp(30px, 3.6vw, 46px); font-weight: 700; letter-spacing: -0.03em; line-height: 0.95; color: #fff; }
+.disco-vinyl {
+  position: absolute; top: 5%; left: 28%;
+  height: 90%; aspect-ratio: 1; border-radius: 50%;
+  display: grid; place-items: center;
+  background:
+    repeating-radial-gradient(circle, rgb(0 0 0 / 0.16) 0 1px, transparent 1px 3px),
+    conic-gradient(from 210deg, var(--metal-dark), var(--metal), var(--shine) 16%, var(--metal) 30%, var(--metal-dark) 50%, var(--metal) 68%, var(--shine) 82%, var(--metal) 92%, var(--metal-dark));
+  box-shadow: 0 8px 20px rgb(0 0 0 / 0.5), inset 0 0 0 1px rgb(255 255 255 / 0.2);
+  transition: transform 0.7s var(--ease);
+}
+.disco-label { width: 30%; aspect-ratio: 1; border-radius: 50%; background: var(--c, var(--accent)); box-shadow: 0 0 0 3px rgb(0 0 0 / 0.35); position: relative; }
+.disco-label::after { content: ''; position: absolute; inset: 42%; border-radius: 50%; background: #0b0b0f; }
+.disco:hover .disco-vinyl { transform: translateX(14%) rotate(160deg); }
+.disco-meta { display: grid; gap: 2px; }
+.disco-title { font-weight: 700; }
+.disco-term { color: var(--text-muted); font-size: 13px; }
+.disco-award { display: flex; align-items: center; gap: 6px; margin-top: 4px; font-size: 13px; font-weight: 600; color: var(--metal); }
+.disco-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: linear-gradient(135deg, var(--shine), var(--metal-dark)); }
+@media (max-width: 600px) {
+  .disco-row { gap: var(--s-3); }
+  .disco-num { font-size: 22px; }
+  .disco-kicker { font-size: 9px; letter-spacing: 0.08em; }
+  .disco-sleeve { padding: 9%; }
+  .disco-title { font-size: 14px; }
+  .disco-term, .disco-award { font-size: 12px; }
+  .disco-award { align-items: flex-start; }
+  .disco-dot { margin-top: 4px; }
+}
+@media (prefers-reduced-motion: reduce) { .disco:hover .disco-vinyl { transform: none; } }

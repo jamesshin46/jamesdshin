@@ -4,14 +4,13 @@ import { loadAll, store } from './data.js';
 import { startRouter, onRoute, navigate } from './router.js';
 import { el, clear, present } from './utils.js';
 import { hydrateIcons } from './icons.js';
-import { orgLogo, orgDatesLabel } from './orgs.js';
+import { orgLogo } from './orgs.js';
 import { initPlayer } from './player.js';
 import { initTopbar, setTopbar } from './topbar.js';
 import { renderArtistPage, refreshGreeting } from './render-artist.js';
 import { initOwnerGesture, renderOwnerView } from './owner.js';
 import { renderOrgView } from './org-view.js';
 import { renderLikedView } from './liked-view.js';
-import { likes, onLikesChange } from './likes.js';
 import { icon } from './icons.js';
 import { maybeShowWelcome } from './welcome.js';
 import { isOwner } from './backend.js';
@@ -36,25 +35,19 @@ function renderShell() {
   // Your Library: every experience / club / education page, grouped, with logos.
   const list = clear(document.getElementById('library-list'));
   // Pinned "Liked" playlist, like Liked Songs.
-  const likedSub = el('span', { class: 'library-sub' });
-  const paintLiked = () => { const n = likes().length; likedSub.textContent = `Playlist · ${n} ${n === 1 ? 'item' : 'items'}`; };
-  paintLiked();
-  onLikesChange(paintLiked);
   list.append(el('li', {},
     el('a', { class: 'library-item', href: '#/liked', dataset: { nav: 'liked' }, title: 'Liked' },
       el('span', { class: 'library-art liked-tile', html: icon('heartFilled', { size: 20 }) }),
-      el('span', { class: 'library-text' }, el('span', { class: 'library-name' }, 'Liked'), likedSub))));
+      el('span', { class: 'library-text' }, el('span', { class: 'library-name' }, 'Liked')))));
   [['Experience', store.experience], ['Clubs', store.clubs], ['Education', store.education]].forEach(([label, orgs]) => {
     if (!orgs.length) return;
     list.append(el('li', { class: 'library-group micro' }, label));
     orgs.forEach(org => {
-      const sub = [org.roles[0]?.title, orgDatesLabel(org)].filter(present).join(' · ');
       list.append(el('li', {},
         el('a', { class: 'library-item', href: `#/org/${encodeURIComponent(org.id)}`, dataset: { org: org.id }, title: org.name },
           el('span', { class: `library-art${org.kind === 'club' ? ' is-round' : ''}` }, orgLogo(org)),
           el('span', { class: 'library-text' },
-            el('span', { class: 'library-name' }, org.name),
-            present(sub) && el('span', { class: 'library-sub' }, sub)))));
+            el('span', { class: 'library-name' }, org.name)))));
     });
   });
 

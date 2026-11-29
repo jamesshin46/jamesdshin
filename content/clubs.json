@@ -20,7 +20,7 @@
       "blurb": "NYU’s K-pop cover dance team",
       "location": "New York, NY",
       "phrase": "Dance Instructor since 2024 and former Vice President.",
-      "about": "NYU's K-pop cover dance team: 150+ members performing 40+ covers around New York, with 20K+ followers across social channels.",
+      "about": "NYU's K-pop cover dance team, performing covers around New York and sharing them with a large online audience.",
       "roles": [
         {
           "title": "Dance Instructor",
@@ -48,29 +48,26 @@
       ],
       "chapters": [
         {
-          "id": "kn-social-growth",
-          "title": "Growing KNESIS Online",
+          "id": "kn-social",
+          "title": "Growing KNESIS online",
           "subtitle": "Social media & marketing",
-          "metric": "2.5M+ views",
-          "summary": "Ran marketing for social channels with 20K+ followers, increasing content engagement by 50% and reaching 2.5M+ views.",
+          "summary": "Ran marketing for the team's social channels, shaping a content strategy that grew engagement and brought KNESIS covers to a wide audience.",
           "story": [
-            "TODO: the longer story behind this — the problem, what you did, and what you learned."
+            "TODO (optional): the longer story behind this, what you did and what you learned."
           ],
           "skills": [
             "Content strategy",
             "Social media",
-            "Engagement",
             "Video editing"
           ]
         },
         {
           "id": "kn-production",
-          "title": "40+ Covers, 150+ Members",
+          "title": "Bringing covers to life",
           "subtitle": "Production & operations",
-          "metric": "40+ covers",
-          "summary": "Organized 40+ K-pop covers for 150+ members — managing budget, resolving scheduling conflicts, and raising performance quality.",
+          "summary": "Organized cover productions for a large team, handling budgets, schedules, and rehearsals to raise performance quality.",
           "story": [
-            "TODO: the longer story behind this — the problem, what you did, and what you learned."
+            "TODO (optional): the longer story behind this, what you did and what you learned."
           ],
           "skills": [
             "Project management",
@@ -79,17 +76,15 @@
           ]
         },
         {
-          "id": "kn-collabs",
-          "title": "Collabs incl. PUBG Studios",
-          "subtitle": "Partnerships",
-          "metric": "40+ collabs",
-          "summary": "Coordinated 40+ collaborations with student clubs and external organizations, including PUBG Studios, expanding the team's reach.",
+          "id": "kn-partners",
+          "title": "Partnerships",
+          "subtitle": "Brand collaborations",
+          "summary": "Coordinated collaborations with student clubs and outside brands, including Aelfric Eden, PUBG Studios, and Billboard Korea, expanding the team's reach.",
           "story": [
-            "TODO: the longer story behind this — the problem, what you did, and what you learned."
+            "TODO (optional): the longer story behind this, what you did and what you learned."
           ],
           "skills": [
             "Partnerships",
-            "Gaming",
             "Outreach"
           ]
         }
@@ -147,12 +142,11 @@
       "chapters": [
         {
           "id": "acu-events",
-          "title": "20+ Cultural Events",
+          "title": "Cultural events",
           "subtitle": "Events & experiences",
-          "metric": "300+ per event",
-          "summary": "Planned 20+ large cultural events with 300+ attendees each, managing logistics, programming, and brand-consistent experiences.",
+          "summary": "Planned large cultural events for the NYU community, from programming and logistics to keeping every event on brand.",
           "story": [
-            "TODO: the longer story behind this — the problem, what you did, and what you learned."
+            "TODO (optional): the longer story behind this, what you did and what you learned."
           ],
           "skills": [
             "Event production",
@@ -161,32 +155,17 @@
           ]
         },
         {
-          "id": "acu-partners",
-          "title": "30+ Community Partners",
-          "subtitle": "Partnerships",
-          "metric": "30+ partners",
-          "summary": "Built and maintained relationships with 30+ local companies, speakers, vendors, and community partners to source event opportunities.",
+          "id": "acu-community",
+          "title": "Community and team",
+          "subtitle": "Partnerships & leadership",
+          "summary": "Built relationships with local businesses, speakers, and vendors, and led committee meetings to keep events running smoothly.",
           "story": [
-            "TODO: the longer story behind this — the problem, what you did, and what you learned."
+            "TODO (optional): the longer story behind this, what you did and what you learned."
           ],
           "skills": [
             "Partnerships",
-            "Relationship building"
-          ]
-        },
-        {
-          "id": "acu-team",
-          "title": "Cross-Functional Leadership",
-          "subtitle": "Weekly team syncs",
-          "metric": "Weekly",
-          "summary": "Led weekly cross-functional committee meetings, delegating responsibilities and resolving issues to ensure seamless events.",
-          "story": [
-            "TODO: the longer story behind this — the problem, what you did, and what you learned."
-          ],
-          "skills": [
             "Leadership",
-            "Delegation",
-            "Cross-functional"
+            "Delegation"
           ]
         }
       ]
@@ -242,12 +221,11 @@
       "chapters": [
         {
           "id": "bap-candidates",
-          "title": "Candidate Experience",
+          "title": "Candidate experience",
           "subtitle": "Mentorship & belonging",
-          "metric": "250+ candidates",
-          "summary": "Ran creative events for 250+ candidates, facilitating professional mentorship and building a strong sense of unity and belonging.",
+          "summary": "Designed events and mentorship for incoming candidates, helping them build professional connections and a sense of belonging.",
           "story": [
-            "TODO: the longer story behind this — the problem, what you did, and what you learned."
+            "TODO (optional): the longer story behind this, what you did and what you learned."
           ],
           "skills": [
             "Mentorship",
@@ -256,31 +234,16 @@
           ]
         },
         {
-          "id": "bap-workshops",
-          "title": "60+ Hours of Programming",
+          "id": "bap-programs",
+          "title": "Programs and member support",
           "subtitle": "Workshops & service",
-          "metric": "60+ hours",
-          "summary": "Structured 60+ hours of workshops and community service events, prioritizing professional development and philanthropic engagement.",
+          "summary": "Organized professional development workshops and community service events, and supported members one on one to keep them involved.",
           "story": [
-            "TODO: the longer story behind this — the problem, what you did, and what you learned."
+            "TODO (optional): the longer story behind this, what you did and what you learned."
           ],
           "skills": [
             "Program management",
-            "Prioritization"
-          ]
-        },
-        {
-          "id": "bap-inquiries",
-          "title": "200+ Member Cases",
-          "subtitle": "Member support",
-          "metric": "200+ inquiries",
-          "summary": "Managed 200+ individual inquiries about extenuating circumstances, improving community involvement and increasing participation.",
-          "story": [
-            "TODO: the longer story behind this — the problem, what you did, and what you learned."
-          ],
-          "skills": [
-            "Member support",
-            "Operations"
+            "Member support"
           ]
         }
       ]
@@ -316,12 +279,12 @@
       ],
       "chapters": [
         {
-          "id": "tech-1",
-          "title": "Building with the Dev Team",
+          "id": "tech-dev",
+          "title": "Building for NYU",
           "subtitle": "Software engineering",
-          "summary": "TODO: one or two sentences on what you built on the Development Team.",
+          "summary": "Built software for the NYU community as a member of Tech@NYU's Development Team.",
           "story": [
-            "TODO: the longer story behind this — the problem, what you did, and what you learned."
+            "TODO (optional): the longer story behind this, what you did and what you learned."
           ],
           "skills": [
             "Software engineering"
@@ -367,12 +330,29 @@
       ],
       "chapters": [
         {
-          "id": "netimpact-1",
-          "title": "TODO: a project or result you're proud of",
-          "metric": "TODO",
-          "summary": "TODO: a project or result you're proud of",
+          "id": "ni-consulting",
+          "title": "Sustainability consulting",
+          "subtitle": "Consulting",
+          "summary": "Worked on student consulting projects helping organizations think through their sustainability strategy.",
           "story": [
-            "TODO: the longer story behind this — the problem, what you did, and what you learned."
+            "TODO (optional): the longer story behind this, what you did and what you learned."
+          ],
+          "skills": [
+            "Consulting",
+            "Sustainability"
+          ]
+        },
+        {
+          "id": "ni-finance",
+          "title": "Impact finance",
+          "subtitle": "Financial analysis",
+          "summary": "Analyzed the financial side of social and environmental impact, connecting business performance with sustainability goals.",
+          "story": [
+            "TODO (optional): the longer story behind this, what you did and what you learned."
+          ],
+          "skills": [
+            "Financial analysis",
+            "Impact investing"
           ]
         }
       ]
@@ -391,8 +371,8 @@
       "tagline": "Dance team · NYU",
       "blurb": "NYU dance team",
       "location": "New York, NY",
-      "phrase": "Dancer on NYU's Synchronic Dance Team.",
-      "about": "TODO: one sentence on what Synchronic Dance Team is.",
+      "phrase": "Dancer across three competition seasons.",
+      "about": "A competitive dance team at NYU.",
       "roles": [
         {
           "title": "Dancer",
@@ -407,12 +387,48 @@
       ],
       "chapters": [
         {
-          "id": "syn-1",
-          "title": "TODO: a performance or moment you're proud of",
-          "summary": "TODO: one or two sentences about it.",
+          "id": "syn-seasons",
+          "title": "Competition seasons",
+          "subtitle": "Seasons 12.0 · 12.5 · 13.0",
+          "summary": "Performed with Synchronic across three competition seasons, placing at the Illusion and SAYAW competitions along the way.",
           "story": [
-            "TODO: the longer story."
+            "TODO (optional): the longer story behind this, what you did and what you learned."
+          ],
+          "skills": [
+            "Dance",
+            "Performance",
+            "Teamwork"
           ]
+        }
+      ],
+      "_seasonsHelp": "seasons = the Discography records on the page, one per season. award (optional) colors that record's label: place 1 = gold, 2 = silver, 3 = bronze. I guessed which season each award belongs to and the season terms from your Sep 2023 to Dec 2024 dates, so fix them if wrong.",
+      "seasons": [
+        {
+          "name": "12.0",
+          "term": "Fall 2023",
+          "award": {
+            "place": 1,
+            "event": "Illusion",
+            "year": "2023"
+          }
+        },
+        {
+          "name": "12.5",
+          "term": "Spring 2024",
+          "award": {
+            "place": 1,
+            "event": "SAYAW XIII",
+            "year": "2024"
+          }
+        },
+        {
+          "name": "13.0",
+          "term": "Fall 2024",
+          "award": {
+            "place": 2,
+            "event": "Illusion",
+            "year": "2024"
+          }
         }
       ]
     }
