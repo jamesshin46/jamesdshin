@@ -27,7 +27,10 @@
       ],
       "skills": [
         "Restructuring",
-        "Financial analysis"
+        "Financial analysis",
+        "Corporate finance",
+        "Research",
+        "Excel"
       ],
       "chapters": []
     },
@@ -63,6 +66,8 @@
         "Financial modeling",
         "Technology implementation",
         "Roadmapping",
+        "Business analysis",
+        "Excel",
         "Presenting"
       ],
       "chapters": [
@@ -124,10 +129,12 @@
       ],
       "skills": [
         "Product strategy",
-        "Gamification",
+        "Product development",
         "Market research",
         "Revenue modeling",
-        "Community"
+        "Gamification",
+        "Community building",
+        "Operations"
       ],
       "chapters": [
         {
@@ -191,6 +198,7 @@
         "Power BI",
         "Power Automate",
         "Azure",
+        "Data modeling",
         "AI"
       ],
       "chapters": [
@@ -257,6 +265,7 @@
         "Market research",
         "Go-to-market",
         "FinTech",
+        "Teamwork",
         "Presenting"
       ],
       "chapters": [
@@ -319,7 +328,8 @@
         "Excel",
         "Research",
         "Sustainability",
-        "Consumer goods"
+        "Consumer goods",
+        "Market analysis"
       ],
       "chapters": [
         {

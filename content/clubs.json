@@ -40,11 +40,13 @@
       ],
       "_note": "Add earlier KNESIS roles below Vice President if you had any.",
       "skills": [
+        "Leadership",
         "Content strategy",
         "Social media",
-        "Team leadership",
         "Partnerships",
-        "Video editing"
+        "Video editing",
+        "Dance",
+        "Teaching"
       ],
       "chapters": [
         {
@@ -72,7 +74,7 @@
           "skills": [
             "Project management",
             "Budgeting",
-            "Team leadership"
+            "Leadership"
           ]
         },
         {
@@ -87,6 +89,30 @@
             "Partnerships",
             "Outreach"
           ]
+        }
+      ],
+      "_collabsHelp": "collabs = the partner showcase on this page. logo = file in assets/ (white or brand-colored logos look best on the dark card). blend: \"screen\" hides a black logo background. url is optional.",
+      "collabs": [
+        {
+          "name": "PUBG Studios",
+          "category": "Gaming",
+          "logo": "assets/collab_pubgstudios_logo.svg",
+          "color": "#F2A900",
+          "url": "https://pubg.com/"
+        },
+        {
+          "name": "Aelfric Eden",
+          "category": "Streetwear",
+          "logo": "assets/collab_aelfriceden_logo.png",
+          "color": "#2A47C9",
+          "url": "https://www.aelfriceden.com/"
+        },
+        {
+          "name": "Billboard Korea",
+          "category": "Music media",
+          "logo": "assets/collab_billboardkorea_logo.png",
+          "color": "#9A9AA6",
+          "blend": "screen"
         }
       ]
     },
@@ -134,10 +160,13 @@
         }
       ],
       "skills": [
+        "Leadership",
         "Event production",
         "Partnerships",
-        "Leadership",
-        "Marketing"
+        "Marketing",
+        "Operations",
+        "Delegation",
+        "Community building"
       ],
       "chapters": [
         {
@@ -155,20 +184,60 @@
           ]
         },
         {
+          "id": "acu-partners",
+          "title": "Partnerships",
+          "subtitle": "Local businesses & startups",
+          "summary": "Partnered with local Asian restaurants and dessert cafés, along with startups like Inyo, Taste, and Ami, to bring more to every event.",
+          "story": [],
+          "skills": [
+            "Partnerships",
+            "Relationship building"
+          ]
+        },
+        {
           "id": "acu-community",
-          "title": "Community and team",
-          "subtitle": "Partnerships & leadership",
-          "summary": "Built relationships with local businesses, speakers, and vendors, and led committee meetings to keep events running smoothly.",
+          "title": "Leading the team",
+          "subtitle": "Leadership",
+          "summary": "Led committee meetings, delegated responsibilities, and kept events running smoothly from planning to show day.",
           "story": [
             "TODO (optional): the longer story behind this, what you did and what you learned."
           ],
           "skills": [
-            "Partnerships",
             "Leadership",
-            "Delegation"
+            "Delegation",
+            "Operations"
           ]
         }
-      ]
+      ],
+      "_campaignHelp": "campaign = the featured event showcase on this page. posts: image (in assets/), url (the Instagram post), views (number). signups is shown as the result of the campaign.",
+      "campaign": {
+        "kicker": "Campaign spotlight",
+        "title": "It Takes Two",
+        "subtitle": "ACU × Inyo · Oct 2, 2026 · Kimmel E&L Auditorium",
+        "summary": "Our first event of the year, built around three Instagram reels that carried it far beyond our usual audience.",
+        "signups": "500+",
+        "signupsLabel": "sign-ups before RSVPs closed",
+        "posts": [
+          {
+            "label": "The announcement",
+            "image": "assets/acu_ittakestwo_announcement.jpg",
+            "url": "https://www.instagram.com/p/DdMmMbESmgF/",
+            "views": 234000
+          },
+          {
+            "label": "The reveal",
+            "image": "assets/acu_ittakestwo_reveal.jpg",
+            "url": "https://www.instagram.com/p/DdubwZKIJJI/",
+            "views": 239000
+          },
+          {
+            "label": "The hosts' teaser",
+            "image": "assets/acu_ittakestwo_hosts.jpg",
+            "url": "https://www.instagram.com/p/Ddw2MLxyTZT/",
+            "views": 308000
+          }
+        ]
+      }
     },
     {
       "id": "bap",
@@ -184,6 +253,7 @@
       "tagline": "Finance & accounting honors society",
       "blurb": "Finance & accounting honors society",
       "location": "New York, NY",
+      "website": "https://www.nyubap.com/",
       "phrase": "Candidate Master Chair, after leading reporting and mentoring.",
       "about": "An international honor organization for accounting, finance, and information systems students and professionals, founded in 1919.",
       "roles": [
@@ -214,9 +284,13 @@
         }
       ],
       "skills": [
+        "Leadership",
         "Mentorship",
         "Program management",
-        "Reporting"
+        "Event planning",
+        "Reporting",
+        "Member support",
+        "Finance"
       ],
       "chapters": [
         {
@@ -275,6 +349,7 @@
       "skills": [
         "Software engineering",
         "JavaScript",
+        "Web development",
         "Teamwork"
       ],
       "chapters": [
@@ -326,7 +401,10 @@
       "skills": [
         "Sustainability",
         "Consulting",
-        "Financial analysis"
+        "Financial analysis",
+        "Impact investing",
+        "Research",
+        "Presenting"
       ],
       "chapters": [
         {
@@ -383,7 +461,9 @@
       "skills": [
         "Dance",
         "Performance",
-        "Teamwork"
+        "Choreography",
+        "Teamwork",
+        "Competition"
       ],
       "chapters": [
         {

@@ -2,7 +2,7 @@
 // timeline, Clubs, Education, Dance covers, Fans also like, About (record sleeve), Contact, footer.
 // Each experience / club / education entry opens its own album page (js/org-view.js).
 
-import { store, viewCount, hasLiveViews, getOrg, extraViews } from './data.js';
+import { store, viewCount, hasLiveViews, getOrg, extraViews, youtubeTotal } from './data.js';
 import { el, present, greetingKey, reducedMotion, toast, initials, listenUrl, daysUntil, formatNumber } from './utils.js';
 import { icon, verifiedBadge } from './icons.js';
 import { navigate } from './router.js';
@@ -117,8 +117,11 @@ function hero(p) {
   return el('header', { class: 'artist-hero' },
     el('div', { class: 'hero-bg', 'aria-hidden': 'true' },
       present(p.bannerImage) && el('img', { src: p.bannerImage, alt: '', decoding: 'async' })),
+    el('div', { class: 'hero-aurora', 'aria-hidden': 'true' },
+      el('span', { class: 'aurora-blob' }), el('span', { class: 'aurora-blob' }), el('span', { class: 'aurora-blob' })),
     words.length > 0 && el('div', { class: 'hero-marquee', 'aria-hidden': 'true' },
       el('div', { class: 'marquee-track' }, [0, 1].map(() => el('span', {}, words.map(w => `${w} ✦ `).join(''))))),
+    el('div', { class: 'hero-grain', 'aria-hidden': 'true' }),
     el('div', { class: 'hero-spot', 'aria-hidden': 'true' }),
     equalizer(),
     figure,
@@ -126,20 +129,7 @@ function hero(p) {
       fillAndReturn(el('p', { class: 'greeting', id: 'greeting' })),
       present(badgeText) && el('p', { class: 'verified' }, el('span', { class: 'verified-badge', html: verifiedBadge() }), badgeText),
       el('h1', { class: 'artist-name' }, p.name ?? ''),
-      heroGenres(p),
       heroStudy(p)));
-}
-
-/** The three focus areas, lit word by word like synced lyrics when the page opens. */
-function heroGenres(p) {
-  const tags = (Array.isArray(p.heroGenres) ? p.heroGenres : []).filter(present);
-  if (!tags.length) return present(p.tagline) ? el('p', { class: 'hero-tagline' }, p.tagline) : null;
-  const parts = [];
-  tags.forEach((t, i) => {
-    if (i) parts.push(el('span', { class: 'lyric-star', 'aria-hidden': 'true', style: { '--i': i - 0.5 } }, '✦'));
-    parts.push(el('span', { class: 'lyric-word', style: { '--i': i } }, t));
-  });
-  return el('p', { class: 'hero-lyrics' }, parts);
 }
 
 /** "Finance + Data Science + CS @ NYU Stern", linking to the school's page. */
@@ -228,12 +218,6 @@ function linkIcon(type) {
 }
 
 function actionBar(p) {
-  const resume = present(p.resumeUrl)
-    ? el('a', { class: 'pill-btn', href: p.resumeUrl, target: '_blank', rel: 'noopener', hidden: true },
-        el('span', { html: icon('doc', { size: 18 }) }), 'Résumé')
-    : null;
-  // Only show the résumé button once we know the PDF is actually there.
-  if (resume) fetch(p.resumeUrl, { method: 'HEAD' }).then(r => { if (r.ok) resume.hidden = false; }).catch(() => {});
 
   const icons = p.contact.links.map(l => el('a', {
     class: 'icon-btn action-icon', href: l.url, 'aria-label': l.label, title: l.label,
@@ -246,8 +230,8 @@ function actionBar(p) {
       el('button', { class: 'play-xl', type: 'button', onClick: () => navigate('recap') },
         el('span', { class: 'play-xl-circle', html: icon('play') }),
         el('span', { class: 'play-xl-label' }, el('span', { class: 'micro' }, 'New'), el('span', {}, 'Play Recap'))),
-      (icons.length > 0 || resume) && el('span', { class: 'action-divider', 'aria-hidden': 'true' }),
-      el('div', { class: 'action-icons' }, resume, icons)),
+      icons.length > 0 && el('span', { class: 'action-divider', 'aria-hidden': 'true' }),
+      el('div', { class: 'action-icons' }, icons)),
     p.stats.length > 0 && el('p', { class: 'artist-stats' }, p.stats.join(' · ')));
 }
 
@@ -341,7 +325,6 @@ function openCoversReel(it, color) {
   const max = Math.max(1, ...covers.map(c => c.views ?? 0));
   const extra = extraViews();
   const total = covers.reduce((sum, c) => sum + (c.views ?? 0), 0) + extra.total;
-  const videoCount = covers.length + extra.count;
   const channels = new Set(covers.map(c => c.channel ?? c.crew).filter(present)).size;
 
   // Player: starts as a poster of the top cover; becomes a YouTube embed on play.
@@ -399,7 +382,7 @@ function openCoversReel(it, color) {
         el('h2', { class: 'h2' }, it.label),
         el('p', { class: 'reel-total' },
           live
-            ? [countUp(totalNode, total), ` views across ${videoCount} videos on multiple K-pop cover group channels `, liveBadge(store.views.updatedAt)]
+            ? [countUp(totalNode, total), ' views across multiple K-pop cover group channels ', liveBadge(store.views.updatedAt)]
             : `${covers.length} covers across ${channels > 1 ? 'multiple' : 'my'} K-pop cover group channels`))),
     present(it.detail) && el('p', { class: 'info-detail' }, it.detail),
     el('div', { class: 'theater' },
@@ -440,8 +423,21 @@ function fansAlsoLike() {
           isMap && el('span', { class: 'fan-pin', html: icon('pin', { size: 16 }) }),
           it.type === 'videos' && el('span', { class: 'fan-pin', html: icon('play', { size: 14 }) })),
         el('span', { class: 'fan-label' }, it.label),
-        el('span', { class: 'fan-caption' }, present(it.caption) ? it.caption : (isMap ? 'Map' : 'Interest'))));
+        el('span', { class: 'fan-caption' }, fanCaption(it, isMap))));
     })));
+}
+
+/** Video interests show the live aggregate (rounded down, e.g. "4.1M+ views"); others use their caption. */
+function fanCaption(it, isMap) {
+  const total = it.type === 'videos' ? youtubeTotal() : null;
+  if (total) return `${approxCount(total)} views`;
+  return present(it.caption) ? it.caption : (isMap ? 'Map' : 'Interest');
+}
+
+function approxCount(n) {
+  if (n >= 1e6) return `${(Math.floor(n / 1e5) / 10).toFixed(1).replace(/\.0$/, '')}M+`;
+  if (n >= 1e3) return `${Math.floor(n / 1e3)}K+`;
+  return String(n);
 }
 
 /* ---------- About: photo as a record sleeve with a spinning vinyl ---------- */

@@ -124,6 +124,7 @@ function normalizePlaces(raw) {
   return {
     categories: arr(raw.categories).filter(c => present(c?.id) && present(c?.label)),
     tags: arr(raw.tags).filter(present),
+    sourceNote: present(raw.sourceNote) ? raw.sourceNote : null,
     places
   };
 }

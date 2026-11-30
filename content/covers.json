@@ -1,5 +1,5 @@
 {
-  "_help": "Dance covers shown in Fans also like → Choreography (ranked by live YouTube views). channel = the YouTube channel the cover is posted on. orgId links a cover to a club page (it then also shows there). youtubeId = the part after youtu.be/.",
+  "_help": "Dance covers shown in Fans also like → Choreography (ranked by live YouTube views). channel = the YouTube channel the cover is posted on. orgId = the club the cover was made with (optional). youtubeId = the part after youtu.be/.",
   "_playlistsHelp": "countedPlaylists = YouTube playlists whose videos are NOT shown in Choreography but whose views ARE added to the aggregate view total. id = the part after list= in the playlist link.",
   "countedPlaylists": [
     {

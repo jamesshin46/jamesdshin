@@ -30,21 +30,24 @@ Build in phases. After each phase, summarize what changed and what James should 
 
 ---
 
-## Acceptance checklist
-- [ ] Works opened via Live Server AND at `https://jamesshin46.github.io/jamesdshin/` (relative paths only).
-- [ ] No console errors. TODO content is hidden and listed once via `console.info`.
-- [ ] Greeting changes correctly for morning / afternoon / evening / late night.
-- [ ] Header shows the live YouTube total with LIVE badge when `views.json` has data; clean fallback when it doesn't.
-- [ ] All 9 albums render; filters work; upcoming album shows "UPCOMING".
-- [ ] Every track plays: videos open the modal with the right video; highlights open the drawer.
-- [ ] Now-playing bar updates on play; prev/next works; default state shows current + up next.
-- [ ] Recap opens from the button and `#/recap`; tap, keys, hold-to-pause, Esc all work; outro buttons work.
-- [ ] Search finds "Python", "dance", "KATSEYE", "coffee", "Strategy&", "$10M"; `/` focuses search.
-- [ ] Cafés and Asian Cuisine open the map with pins, notes, and working Google Maps links.
-- [ ] Back/forward browser buttons work for albums, search, recap, places.
-- [ ] Keyboard-only navigation works everywhere; modals trap focus and restore it on close.
-- [ ] `prefers-reduced-motion` disables animations and auto-advance.
-- [ ] Looks intentional at 375px, 768px, 1440px.
-- [ ] No phone number or home address anywhere in the repo.
-- [ ] No Spotify name/logo/green/fonts; the feature is called "Recap".
-- [ ] Lighthouse: Performance ≥ 90, Accessibility ≥ 95 on desktop.
+## Acceptance checklist (QA pass: Nov 30, 2026)
+- [x] Relative paths only (no root-absolute `/…` paths); works on Live Server and GitHub Pages.
+- [x] No console errors on any route at 375 / 768 / 1440 px, with and without reduced motion.
+      TODO content is hidden and listed once via `console.info`.
+- [x] Greeting changes for morning / afternoon / evening / late night.
+- [x] Home header (name, study line, marquee) and live YouTube totals in Choreography + Recap, with LIVE badge / fallback.
+- [x] Experience, club, and school pages render (album-style, roles timeline, chapters); upcoming org shows the countdown.
+- [x] Chapters play in the now-playing bar; prev/next and "up next" work.
+- [x] Recap opens from ▶ Play Recap and `#/recap`; tap zones, ← →, hold / Space to pause, Esc, outro buttons.
+- [x] Search finds related experiences/clubs/schools, chapters, places, covers, interests ("product", "data",
+      "dance", "matcha", "korean"); `/` focuses search; Browse tiles when empty.
+- [x] Cafés & Asian Cuisine open the map with ranked score pins, podium, and Google Maps links; opens on NYC.
+- [x] Back/forward work for pages, search, recap, places.
+- [x] Keyboard: modals trap focus, Esc closes, focus returns; visible focus rings.
+- [x] `prefers-reduced-motion` disables drifting/auto-advance/count-ups.
+- [x] No horizontal overflow at 375 / 768 / 1440 px.
+- [x] No phone number or home address in the repo. No résumé is hosted or linked on the site.
+- [x] No Spotify logo/green/font; only the "Results from Spotify" / "Play on Spotify" song-search attribution.
+- [x] SEO & sharing: description, Open Graph + Twitter tags, `assets/og-image.jpg` (1200×630), favicon, `<noscript>`.
+- [x] Images under ~300 KB (only the ACU banner video is larger, 380 KB).
+- [ ] Lighthouse (Performance ≥ 90, Accessibility ≥ 95): run in Chrome DevTools → Lighthouse on the live site.

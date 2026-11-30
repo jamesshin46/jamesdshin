@@ -4,7 +4,7 @@
       "id": "cafes",
       "label": "Cafés",
       "emoji": "☕",
-      "caption": "My NYC café map",
+      "caption": "Open my ranked café map",
       "type": "map",
       "placesCategory": "cafes"
     },
@@ -12,7 +12,7 @@
       "id": "asianfood",
       "label": "Asian Cuisine",
       "emoji": "🍜",
-      "caption": "Where I actually eat",
+      "caption": "Open my ranked food map",
       "type": "map",
       "placesCategory": "asianfood"
     },
@@ -47,14 +47,6 @@
       "caption": "Billiards",
       "type": "info",
       "detail": "TODO: a fun line about pool — favorite spot, best shot."
-    },
-    {
-      "id": "media",
-      "label": "Media & Entertainment",
-      "emoji": "🎧",
-      "caption": "Music, video, games",
-      "type": "info",
-      "detail": "The products I spend my free time in are the ones I want to build."
     },
     {
       "id": "introspection",

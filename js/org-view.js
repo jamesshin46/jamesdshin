@@ -5,13 +5,13 @@
 //   Role timeline (lanes on a shared time axis) · About · Skills · Performances (videos)
 //   Up next → the next page in playlist order, so the portfolio reads like an album sequence.
 
-import { store, getOrg, nextOrg, coversFor, viewCount } from './data.js';
+import { getOrg, nextOrg } from './data.js';
 import { el, present, reducedMotion, daysUntil, formatCompact } from './utils.js';
 import { icon } from './icons.js';
 import { setTopbar } from './topbar.js';
-import { revealOnScroll, countUp, liveBadge } from './ui.js';
+import { revealOnScroll, countUp } from './ui.js';
 import { heartButton } from './likes.js';
-import { playChapter, takePendingChapter, nowPlaying, openVideo } from './player.js';
+import { playChapter, takePendingChapter, nowPlaying } from './player.js';
 import {
   logoOrb, roleSpan, nowYM, roleDatesLabel, roleMonths, durationLabel, orgDatesLabel, orgTenure, ymIndex,
   isPreRelease, releaseDate
@@ -299,33 +299,71 @@ function skillsCard(org) {
     el('ul', { class: 'org-skills' }, org.skills.map(s => el('li', {}, s))));
 }
 
-/* ---------- Performances (videos linked to this page) ---------- */
+/* ---------- Collabs: partner logo cards ---------- */
 
-export function videoCard(cover) {
-  const views = viewCount(cover.youtubeId);
-  return el('li', {},
-    el('button', { class: 'video-tile', type: 'button', onClick: () => openVideo(cover), 'aria-label': `Play ${cover.title}` },
-      el('span', { class: 'video-thumb' },
-        el('img', { src: `https://i.ytimg.com/vi/${encodeURIComponent(cover.youtubeId)}/hqdefault.jpg`, alt: '', loading: 'lazy' }),
-        el('span', { class: 'video-play', html: icon('play', { size: 18 }) }),
-        views != null && el('span', { class: 'video-views-pill num' }, `${formatCompact(views)} views`)),
-      el('span', { class: 'video-tile-title' }, cover.title),
-      el('span', { class: 'video-tile-sub' }, cover.channel ?? cover.crew ?? '')));
+function collabs(org) {
+  const list = (Array.isArray(org.collabs) ? org.collabs : []).filter(x => present(x?.name) && present(x?.logo));
+  if (!list.length) return null;
+  const cards = list.map((x, i) => {
+    const inner = [
+      el('span', { class: 'collab-cross', 'aria-hidden': 'true' },
+        present(org.logo?.src) && el('img', { class: 'collab-self', src: org.logo.src, alt: '' }),
+        el('span', { class: 'collab-x' }, '×')),
+      el('span', { class: 'collab-logo' },
+        el('img', { src: x.logo, alt: `${x.name} logo`, loading: 'lazy', style: x.blend ? { mixBlendMode: x.blend } : null })),
+      el('span', { class: 'collab-meta' },
+        el('span', { class: 'collab-name' }, x.name),
+        present(x.category) && el('span', { class: 'collab-cat' }, x.category))
+    ];
+    const attrs = { class: 'collab-card', style: { '--brand': x.color || 'var(--accent)', '--i': i } };
+    return el('li', {}, present(x.url)
+      ? el('a', { ...attrs, href: x.url, target: '_blank', rel: 'noopener' }, inner)
+      : el('div', attrs, inner));
+  });
+  return el('section', { class: 'org-collabs', 'aria-labelledby': 'org-collabs-h' },
+    el('h2', { class: 'org-card-title', id: 'org-collabs-h' }, 'Collaborations'),
+    el('ul', { class: 'collab-grid' }, cards));
 }
 
-function performances(org) {
-  const covers = coversFor(org.id);
-  if (!covers.length) return null;
-  const counted = covers.map(c => viewCount(c.youtubeId)).filter(Number.isFinite);
-  const total = counted.reduce((a, b) => a + b, 0);
-  return el('section', { class: 'org-perf', 'aria-labelledby': 'org-perf-h' },
-    el('div', { class: 'perf-head' },
-      el('h2', { class: 'org-card-title', id: 'org-perf-h' }, 'Performances'),
-      counted.length > 0 && el('p', { class: 'perf-total' },
-        countUp(el('strong', { class: 'num' }, '0'), total),
-        el('span', {}, ` total views across ${covers.length} ${covers.length === 1 ? 'cover' : 'covers'}`),
-        liveBadge(store.views.updatedAt))),
-    el('ul', { class: 'video-row' }, covers.map(videoCard)));
+/* ---------- Campaign spotlight: fanned post covers + views → sign-ups funnel ---------- */
+
+function campaign(org) {
+  const c = org.campaign && typeof org.campaign === 'object' ? org.campaign : null;
+  const posts = (Array.isArray(c?.posts) ? c.posts : []).filter(p => present(p?.image));
+  if (!c || !present(c.title) || !posts.length) return null;
+  const total = posts.reduce((s, p) => s + (Number.isFinite(p.views) ? p.views : 0), 0);
+  const compact = n => formatCompact(n);
+  const order = posts.map((p, i) => ({ ...p, i }));
+
+  const fan = el('ol', { class: 'camp-fan', style: { '--n': posts.length } }, order.map(p =>
+    el('li', { class: 'camp-post', style: { '--i': p.i } },
+      el('a', { class: 'camp-card', href: p.url || '#', target: '_blank', rel: 'noopener', 'aria-label': `${p.label ?? 'Post'}${Number.isFinite(p.views) ? `, ${compact(p.views)} views` : ''} (opens Instagram)` },
+        el('img', { src: p.image, alt: '', loading: 'lazy' }),
+        el('span', { class: 'camp-card-shade', 'aria-hidden': 'true' }),
+        el('span', { class: 'camp-card-num num', 'aria-hidden': 'true' }, String(p.i + 1).padStart(2, '0')),
+        el('span', { class: 'camp-card-foot' },
+          present(p.label) && el('span', { class: 'camp-card-label' }, p.label),
+          Number.isFinite(p.views) && el('span', { class: 'camp-card-views num' }, el('span', { html: icon('play', { size: 12 }) }), `${compact(p.views)} views`))))));
+
+  const bar = total > 0 && el('div', { class: 'camp-bar', 'aria-hidden': 'true' }, posts.map((p, i) =>
+    el('span', { class: 'camp-bar-seg', style: { '--w': ((p.views || 0) / total).toFixed(4), '--i': i } })));
+
+  return el('section', { class: 'org-campaign', 'aria-labelledby': 'org-campaign-h' },
+    fan,
+    el('div', { class: 'camp-body' },
+      el('div', { class: 'camp-info' },
+        present(c.kicker) && el('p', { class: 'micro camp-kicker' }, c.kicker),
+        el('h2', { class: 'camp-title', id: 'org-campaign-h' }, c.title),
+        present(c.subtitle) && el('p', { class: 'camp-sub' }, c.subtitle),
+        present(c.summary) && el('p', { class: 'camp-summary' }, c.summary)),
+      el('div', { class: 'camp-funnel' },
+        total > 0 && el('div', { class: 'camp-stat' },
+          countUp(el('strong', { class: 'num' }, '0'), total, { format: n => compact(n) }),
+          el('span', {}, `combined views across ${posts.length} reels`),
+          bar),
+        present(c.signups) && el('div', { class: 'camp-stat camp-stat--goal' },
+          el('strong', { class: 'num' }, c.signups),
+          el('span', {}, c.signupsLabel ?? 'sign-ups')))));
 }
 
 /* ---------- Discography: one record per season; awards color the record's label ---------- */
@@ -423,7 +461,7 @@ export function renderOrgView(view, id) {
     el('div', { class: 'org-sheet' },
       head,
       el('div', { class: 'org-grid' },
-        el('div', { class: 'org-col' }, tl, discography(org), performances(org), localClubs(org)),
+        el('div', { class: 'org-col' }, tl, collabs(org), campaign(org), discography(org), localClubs(org)),
         el('div', { class: 'org-col org-col--side' }, roleTimeline(org), aboutCard(org), skillsCard(org))),
       upNext(org))));
 

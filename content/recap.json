@@ -1,6 +1,7 @@
 {
-  "title": "James Shin — Recap",
-  "secondsPerSlide": 6,
+  "_help": "Recap = the story behind ▶ Play Recap: who James is, where he's worked, what he can do, his biggest hits, and how to reach him. layouts: intro, statement, list, grid, chips, duo, stat, outro. bg = two gradient colors. source fills a slide from your other content: allExperience, topClubs, topSkills, rolesTotal, youtubeTotal. A grid item can also use source: youtubeTotal for the live view count.",
+  "title": "James Shin · Recap",
+  "secondsPerSlide": 7,
   "slides": [
     {
       "layout": "intro",
@@ -8,33 +9,19 @@
         "#4F7CFF",
         "#0B0B0F"
       ],
-      "eyebrow": "RECAP",
+      "eyebrow": "Recap",
       "headline": "James Shin",
-      "body": "A quick tour of the last few years. Tap to continue."
+      "body": "A look back at the experiences, people, and projects that defined the last few years. Tap to start."
     },
     {
-      "layout": "stat",
+      "layout": "statement",
       "bg": [
-        "#E0457B",
-        "#2A0A1A"
+        "#6B92FF",
+        "#0A0F24"
       ],
-      "eyebrow": "On stage & on screen",
-      "stat": "2.5M+",
-      "liveStat": null,
-      "headline": "views reached",
-      "body": "Dance covers and content for 20K+ followers — with engagement up 50%."
-    },
-    {
-      "layout": "stat",
-      "bg": [
-        "#FF4D5E",
-        "#1A0B0F"
-      ],
-      "eyebrow": "Live right now",
-      "stat": "—",
-      "liveStat": "youtubeTotal",
-      "headline": "YouTube views on the covers in this portfolio",
-      "body": "Updated hourly from YouTube."
+      "eyebrow": "In one line",
+      "headline": "A product and strategy thinker with a finance and data backbone.",
+      "body": "NYU Stern, Class of 2027: Business with concentrations in Finance and Data Science, plus Computer Science. Based in New York."
     },
     {
       "layout": "list",
@@ -42,87 +29,150 @@
         "#E2563B",
         "#1F0B07"
       ],
-      "eyebrow": "Your top roles",
-      "headline": "Where I've been building",
-      "list": [
-        {
-          "title": "Strategy&",
-          "subtitle": "Consulting Summer Associate · 2026"
-        },
-        {
-          "title": "Xing Fu Tang",
-          "subtitle": "Product Strategy & Operations · 2025–26"
-        },
-        {
-          "title": "Methix",
-          "subtitle": "Data Analyst · Music Tech · 2025"
-        },
-        {
-          "title": "Asian Cultural Union",
-          "subtitle": "President"
-        },
-        {
-          "title": "KNESIS",
-          "subtitle": "Vice President"
-        }
-      ]
-    },
-    {
-      "layout": "stat",
-      "bg": [
-        "#C98A3D",
-        "#1C1206"
-      ],
-      "eyebrow": "Biggest impact",
-      "stat": "$10M",
-      "headline": "in client profit",
-      "body": "From an end-to-end technology implementation strategy at Strategy&."
+      "eyebrow": "Top experiences",
+      "headline": "On heavy rotation: consulting, law, product, data, fintech, research",
+      "source": "allExperience"
     },
     {
       "layout": "grid",
       "bg": [
-        "#2FB6C9",
-        "#05171A"
+        "#8E6CCB",
+        "#140B24"
       ],
-      "eyebrow": "By the numbers",
-      "headline": "A few favorites",
+      "eyebrow": "Top genres",
+      "headline": "Four lenses, one problem",
       "list": [
         {
-          "title": "100K+",
-          "subtitle": "views on a gamified ambassador campaign"
+          "title": "Strategy",
+          "subtitle": "Tech strategy, roadmaps, and consulting at Strategy& and Net Impact"
         },
         {
-          "title": "40%",
-          "subtitle": "faster go-to-market from a 25-KPI dashboard"
+          "title": "Finance",
+          "subtitle": "Financial modeling at Strategy&, incoming restructuring at Paul, Weiss, and Beta Alpha Psi"
         },
         {
-          "title": "30+",
-          "subtitle": "sites in an expansion strategy"
+          "title": "Product",
+          "subtitle": "Growth, new products, and go-to-market at Xing Fu Tang and SoFi"
         },
         {
-          "title": "50+",
-          "subtitle": "datasets for an AI music knowledge base"
-        },
-        {
-          "title": "20+",
-          "subtitle": "events with 300+ attendees each"
-        },
-        {
-          "title": "40+",
-          "subtitle": "dance covers produced"
+          "title": "Data",
+          "subtitle": "Python, SQL, and dashboards at Methix and NYU's SMSI research"
         }
       ]
     },
     {
-      "layout": "stat",
+      "layout": "chips",
       "bg": [
-        "#7B4FD6",
-        "#120A22"
+        "#2FB6C9",
+        "#05171A"
       ],
-      "eyebrow": "Your top genre",
-      "stat": "Product × Media",
-      "headline": "Finance + Data Science + Computer Science @ NYU Stern",
-      "body": "Korean (native) · Spanish (conversational) · 10 instruments · always finding a new café."
+      "eyebrow": "Most-used tools",
+      "headline": "Always in the mix",
+      "list": [
+        {
+          "title": "Python"
+        },
+        {
+          "title": "SQL"
+        },
+        {
+          "title": "Excel"
+        },
+        {
+          "title": "Power BI"
+        },
+        {
+          "title": "Power Automate"
+        },
+        {
+          "title": "Azure"
+        },
+        {
+          "title": "Fabric"
+        },
+        {
+          "title": "PowerPoint"
+        },
+        {
+          "title": "Java"
+        },
+        {
+          "title": "C++"
+        },
+        {
+          "title": "HTML"
+        },
+        {
+          "title": "Figma"
+        },
+        {
+          "title": "Premiere Pro"
+        },
+        {
+          "title": "Photoshop"
+        },
+        {
+          "title": "AI tools"
+        }
+      ]
+    },
+    {
+      "layout": "list",
+      "bg": [
+        "#C0262D",
+        "#1C0607"
+      ],
+      "eyebrow": "Top communities",
+      "headline": "Running the show",
+      "source": "topClubs"
+    },
+    {
+      "layout": "grid",
+      "bg": [
+        "#C9A227",
+        "#1C1606"
+      ],
+      "eyebrow": "Biggest hits",
+      "headline": "The numbers people showed up for",
+      "list": [
+        {
+          "title": "781K",
+          "subtitle": "views on ACU's It Takes Two campaign"
+        },
+        {
+          "title": "500+",
+          "subtitle": "sign-ups for that event"
+        },
+        {
+          "title": "4.1M+",
+          "source": "youtubeTotal",
+          "subtitle": "YouTube views on his dance covers"
+        },
+        {
+          "title": "2× 1st",
+          "subtitle": "place finishes with Synchronic"
+        }
+      ]
+    },
+    {
+      "layout": "chips",
+      "bg": [
+        "#3DDC97",
+        "#06190F"
+      ],
+      "eyebrow": "On repeat",
+      "headline": "Skills played across every role",
+      "source": "topSkills"
+    },
+    {
+      "layout": "statement",
+      "bg": [
+        "#E0457B",
+        "#1F0815"
+      ],
+      "eyebrow": "Deep cuts",
+      "headline": "Trilingual, ten instruments, and a dance instructor.",
+      "body": "Korean (native), English, and conversational Spanish. Comfortable on stage, in the boardroom, and in a spreadsheet."
     },
     {
       "layout": "outro",
@@ -130,9 +180,9 @@
         "#8A6BFF",
         "#0B0B0F"
       ],
-      "eyebrow": "Up next",
-      "headline": "Paul, Weiss — January 2027",
-      "body": "And after that? Building products people come back to — in music, video, and games."
+      "eyebrow": "Up next · Paul, Weiss, January 2027",
+      "headline": "Thanks for listening.",
+      "body": "Want to collaborate? Let's talk."
     }
   ]
 }

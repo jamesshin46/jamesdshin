@@ -38,6 +38,9 @@ Read these files **in this order** before writing any code:
   Exception 2: the welcome popup's song search uses Spotify's API (via a Supabase Edge Function)
   and shows a small "Results from Spotify" credit and "Play on Spotify" links, as Spotify's
   developer terms require attribution. Still no Spotify logo, green, or font.
+  Exception 3 (added by James): logos of brands a club collaborated with (e.g. KNESIS's
+  collabs with PUBG Studios, Aelfric Eden, Billboard Korea) may appear in that club page's
+  Collaborations section, saved in `assets/` as `collab_*`.
 - **Privacy:** never add James's phone number or home address anywhere — not in HTML, JSON, meta
   tags, or the résumé PDF link text.
 - **Accessibility:** semantic HTML, keyboard navigable, visible focus rings, `alt` text on images,
