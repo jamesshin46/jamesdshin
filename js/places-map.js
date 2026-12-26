@@ -18,7 +18,7 @@ let pendingPlace = null;
 /** Search results call this before opening the map, so it opens focused on that place. */
 export const setPendingPlace = id => { pendingPlace = id; };
 
-function loadLeaflet() {
+export function loadLeaflet() {
   if (window.L) return Promise.resolve(window.L);
   if (leafletPromise) return leafletPromise;
   leafletPromise = new Promise((resolve, reject) => {
@@ -33,12 +33,12 @@ function loadLeaflet() {
 
 /* ---------- Data helpers ---------- */
 
-const num = v => (typeof v === 'number' ? v : typeof v === 'string' && v.trim() !== '' ? Number(v) : NaN);
-const hasScore = p => Number.isFinite(num(p.score));
-const hasPin = p => Number.isFinite(num(p.lat)) && Number.isFinite(num(p.lng));
+export const num = v => (typeof v === 'number' ? v : typeof v === 'string' && v.trim() !== '' ? Number(v) : NaN);
+export const hasScore = p => Number.isFinite(num(p.score));
+export const hasPin = p => Number.isFinite(num(p.lat)) && Number.isFinite(num(p.lng));
 
 /** Places in a category, best score first (unscored at the end, in file order). */
-function ranked(catId) {
+export function ranked(catId) {
   return store.places.places
     .filter(p => p.category === catId)
     .map((p, i) => ({ ...p, _i: i }))
@@ -46,16 +46,16 @@ function ranked(catId) {
 }
 
 /** Score tier → color band used by pins and rings. */
-function tier(score) {
+export function tier(score) {
   if (!Number.isFinite(score)) return 'none';
   if (score >= 9) return 'top';
   if (score >= 8) return 'high';
   if (score >= 6.5) return 'mid';
   return 'low';
 }
-const fmtScore = s => (Number.isFinite(s) ? s.toFixed(1) : '–');
+export const fmtScore = s => (Number.isFinite(s) ? s.toFixed(1) : '–');
 
-function mapsUrl(p) {
+export function mapsUrl(p) {
   const q = [p.name, p.address || p.neighborhood || 'New York, NY'].filter(present).join(', ');
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
 }
@@ -105,12 +105,12 @@ export function openPlaces(categoryId, { onClose } = {}) {
     L = lib;
     map = L.map(mapNode, { zoomControl: false, scrollWheelZoom: true, attributionControl: true }).setView(NYC, 13);
     L.control.zoom({ position: 'bottomright' }).addTo(map);
-    // Esri dark-gray canvas (free, no key) + its label layer on top.
+    // Esri light-gray canvas (matches the studio-grey site) (free, no key) + its label layer on top.
     const esri = 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas';
-    L.tileLayer(`${esri}/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}`, {
+    L.tileLayer(`${esri}/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}`, {
       maxZoom: 16, attribution: 'Tiles &copy; Esri &mdash; Esri, DeLorme, NAVTEQ'
     }).addTo(map);
-    L.tileLayer(`${esri}/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}`, { maxZoom: 16 }).addTo(map);
+    L.tileLayer(`${esri}/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}`, { maxZoom: 16 }).addTo(map);
     layer = L.layerGroup().addTo(map);
     const sizePins = () => mapNode.classList.toggle('is-far', map.getZoom() < 13);
     map.on('zoomend', sizePins);

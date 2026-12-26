@@ -1,8 +1,9 @@
 {
-  "_help": "Experience (newest first). Clicking a row opens its profile page (#/org/{id}). Role dates use \"YYYY-MM\"; end can be \"present\". logo.fit: \"cover\" fills the tile (for square logos with their own background), \"contain\" pads it on white (for transparent logos). banner: src (main art), optional mark (second image shown on the left), bg (any CSS color/gradient), fit, position. No banner src = a generated banner from color + logo.",
+  "_help": "Experience (newest first). Clicking a row opens its profile page (#/org/{id}). Role dates use \"YYYY-MM\"; end can be \"present\". logo.fit: \"cover\" fills the tile (for square logos with their own background), \"contain\" pads it on white (for transparent logos). banner: src (main art), optional mark (second image shown on the left), bg (any CSS color/gradient), fit, position. No banner src = a generated banner from color + logo. cover = square album art for this case in the crate (assets/covers/); remove it to fall back to the generated cover.",
   "items": [
     {
       "id": "paulweiss",
+      "cover": "assets/covers/paulweiss.jpg",
       "name": "Paul, Weiss",
       "status": "upcoming",
       "start": "2027-01-04",
@@ -36,6 +37,7 @@
     },
     {
       "id": "strategyand",
+      "cover": "assets/covers/strategyand.jpg",
       "name": "Strategy&",
       "color": "#C8362B",
       "logo": {
@@ -103,6 +105,7 @@
     },
     {
       "id": "xingfutang",
+      "cover": "assets/covers/xingfutang.jpg",
       "name": "Xing Fu Tang",
       "color": "#D9A21B",
       "logo": {
@@ -140,6 +143,10 @@
         {
           "id": "xft-ambassador",
           "title": "Student ambassadors",
+          "link": {
+            "label": "The ambassador program",
+            "url": "https://xingfutang.com/ambassador-program"
+          },
           "subtitle": "Growth & community",
           "summary": "Built a gamified ambassador program that turned students into brand advocates and powered the brand's social campaigns.",
           "story": [
@@ -169,6 +176,7 @@
     },
     {
       "id": "methix",
+      "cover": "assets/covers/methix.jpg",
       "name": "Methix",
       "color": "#7A1E1E",
       "logo": {
@@ -235,6 +243,7 @@
     },
     {
       "id": "sofi",
+      "cover": "assets/covers/sofi.jpg",
       "name": "SoFi",
       "color": "#00A2C7",
       "logo": {
@@ -300,6 +309,7 @@
     },
     {
       "id": "nyucsb",
+      "cover": "assets/covers/nyucsb.jpg",
       "name": "NYU Stern Center for Sustainable Business",
       "color": "#57068C",
       "logo": {

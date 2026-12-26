@@ -3,6 +3,7 @@
   "items": [
     {
       "id": "nyu",
+      "cover": "assets/covers/nyu.jpg",
       "name": "NYU Stern",
       "color": "#57068C",
       "logo": {
@@ -91,6 +92,7 @@
     },
     {
       "id": "yonsei",
+      "cover": "assets/covers/yonsei.jpg",
       "name": "Yonsei University",
       "color": "#003876",
       "logo": {
@@ -172,6 +174,7 @@
     },
     {
       "id": "stuyvesant",
+      "cover": "assets/covers/stuyvesant.jpg",
       "name": "Stuyvesant High School",
       "color": "#1F4FA3",
       "logo": {

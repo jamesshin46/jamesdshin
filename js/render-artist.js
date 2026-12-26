@@ -14,39 +14,83 @@ import { fetchFeatured } from './backend.js';
 import { logoOrb, orgDatesLabel } from './orgs.js';
 import { heartButton } from './likes.js';
 import { visitor } from './welcome.js';
+import { turntableModule, initTurntable, selectPart } from './turntable.js';
 
 const PALETTE = ['#E0457B', '#C98A3D', '#2FB6C9', '#8A6BFF', '#E2563B', '#3D8BFF', '#2E9E6E', '#7B4FD6'];
 let greetTimer = null;
 
 export function renderArtistPage(view) {
   const p = store.profile;
-  const heroEl = hero(p);
+  const module = turntableModule();
 
   view.append(
-    heroEl,
-    el('div', { class: 'artist-body' },
+    module ?? hero(p),
+    el('div', { class: 'artist-body artist-body--parts' },
       listenerPick(),
-      actionBar(p),
-      experience(),
-      clubs(),
-      education(),
-      fansAlsoLike(),
-      about(p),
-      contact(p),
+      withPart(experience(), 'experience'),
+      withPart(clubs(), 'clubs'),
+      withPart(education(), 'education'),
+      withPart(fansAlsoLike(), 'interests'),
+      withPart(about(p), 'about'),
+      withPart(contact(p), 'contact'),
       footer(p)));
 
   setTopbar({
     title: p.name,
-    onPlay: () => navigate('recap'),
+    onPlay: () => playRecap(view),
     playLabel: 'Play Recap',
-    threshold: () => heroEl.offsetHeight - 120
+    threshold: () => (module ? module.querySelector('.tt-pin').offsetHeight * 0.6 : 400)
   });
-  heroMotion(heroEl);
+  if (module) initTurntable(view, { onPlayRecap: () => navigate('recap') });
+  else heroMotion(view.querySelector('.artist-hero'));
   startGreetingClock();
   revealOnScroll(view.querySelectorAll('.tl-item'));
 }
 
-/* ---------- Greeting ---------- */
+/** Drop the needle on the record player, then open the Recap. */
+function playRecap(view) {
+  const act = view.querySelector('.tt-act');
+  if (act) act.dispatchEvent(new CustomEvent('tt:play'));
+  else navigate('recap');
+}
+
+/* ---------- Landing intro (left side of the record player module) ---------- */
+
+function landingIntro(p) {
+  const badgeText = present(p.verifiedLabel) ? p.verifiedLabel : p.label;
+  const icons = p.contact.links.map(l => el('a', {
+    class: 'icon-btn action-icon', href: l.url, 'aria-label': l.label, title: l.label,
+    ...(l.type === 'email' ? {} : { target: '_blank', rel: 'noopener' }),
+    html: icon(linkIcon(l.type))
+  }));
+  const intro = el('div', { class: 'tt-intro' },
+    fillAndReturn(el('p', { class: 'greeting', id: 'greeting' })),
+    present(badgeText) && el('p', { class: 'verified' }, el('span', { class: 'verified-badge', html: verifiedBadge() }), badgeText),
+    el('h1', { class: 'artist-name tt-name' }, p.name ?? ''),
+    heroStudy(p),
+    el('div', { class: 'action-bar tt-action-bar' },
+      el('button', { class: 'play-xl', type: 'button', onClick: e => playRecap(e.currentTarget.closest('.view') ?? document) },
+        el('span', { class: 'play-xl-circle', html: icon('play') }),
+        el('span', { class: 'play-xl-label' }, el('span', { class: 'micro' }, 'Drop the needle'), el('span', {}, 'Play Recap'))),
+      icons.length > 0 && el('span', { class: 'action-divider', 'aria-hidden': 'true' }),
+      el('div', { class: 'action-icons' }, icons)));
+  return intro;
+}
+
+/* ---------- Sections below the player: each gets an id and a small chip naming its part ---------- */
+
+function withPart(section, key) {
+  if (!section) return null;
+  if (!section.id) section.id = `sec-${key}`; // about/contact keep their ids (the Contact tab uses #contact)
+  const pt = (store.turntable.parts ?? []).find(x => x.section === key);
+  if (!pt) return section;
+  const chip = el('button', {
+    class: 'part-chip', type: 'button', style: { '--pc': pt.color || 'var(--accent)' },
+    title: 'Show this section on the album', onClick: () => selectPart(pt.id)
+  }, el('span', { class: 'part-chip-dot', 'aria-hidden': 'true' }), `${pt.num} · Open on the album`);
+  section.prepend(chip);
+  return section;
+}
 
 function fillGreeting(node) {
   const g = store.profile.greetings?.[greetingKey()];
@@ -275,23 +319,25 @@ function timelineSection(items, title, hid) {
   if (!items.length) return null;
   return el('section', { class: 'experience', 'aria-labelledby': hid },
     el('h2', { class: 'h2', id: hid }, title),
-    el('ol', { class: 'timeline' }, items.map(org => {
-      const upcoming = org.status === 'upcoming';
-      const days = daysUntil(org.start);
-      const dates = orgDatesLabel(org);
-      return el('li', { class: `tl-item${upcoming ? ' is-upcoming' : ''}` },
-        el('a', { class: 'tl-link', href: `#/org/${encodeURIComponent(org.id)}` },
-          el('span', { class: 'tl-node' }, logoOrb(org, { shape: 'square', size: 'node' })),
-          el('span', { class: 'tl-body' },
-            el('span', { class: 'tl-top' },
-              el('span', { class: 'tl-company' }, org.name),
-              upcoming && el('span', { class: 'tl-pill micro' }, days != null && days > 0 ? `Starts in ${days} days` : 'Up next')),
-            present(org.roles[0]?.title) && el('span', { class: 'tl-role' }, org.roles[0].title),
-            present(dates) && el('span', { class: 'tl-dates' }, dates),
-            present(org.phrase) && el('span', { class: 'tl-phrase' }, org.phrase)),
-          el('span', { class: 'tl-go', html: icon('chevronRight', { size: 20 }) })),
-        heartButton(org.id, { size: 20, className: 'tl-heart' }));
-    })));
+    el('ol', { class: 'timeline' }, items.map(tlRow)));
+}
+
+function tlRow(org) {
+  const upcoming = org.status === 'upcoming';
+  const days = daysUntil(org.start);
+  const dates = orgDatesLabel(org);
+  return el('li', { class: `tl-item${upcoming ? ' is-upcoming' : ''}` },
+    el('a', { class: 'tl-link', href: `#/org/${encodeURIComponent(org.id)}` },
+      el('span', { class: 'tl-node' }, logoOrb(org, { shape: org.kind === 'club' ? 'circle' : 'square', size: 'node' })),
+      el('span', { class: 'tl-body' },
+        el('span', { class: 'tl-top' },
+          el('span', { class: 'tl-company' }, org.name),
+          upcoming && el('span', { class: 'tl-pill micro' }, days != null && days > 0 ? `Starts in ${days} days` : 'Up next')),
+        present(org.roles[0]?.title) && el('span', { class: 'tl-role' }, org.roles[0].title),
+        present(dates) && el('span', { class: 'tl-dates' }, dates),
+        present(org.phrase) && el('span', { class: 'tl-phrase' }, org.phrase)),
+      el('span', { class: 'tl-go', html: icon('chevronRight', { size: 20 }) })),
+    heartButton(org.id, { size: 20, className: 'tl-heart' }));
 }
 
 /* ---------- Clubs ---------- */

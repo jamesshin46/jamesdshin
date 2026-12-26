@@ -7,6 +7,7 @@ import { el, present, reducedMotion, formatCompact } from './utils.js';
 import { icon } from './icons.js';
 import { roleSpan, ymIndex, nowYM, isPreRelease, logoOrb, orgDatesLabel } from './orgs.js';
 import { navigate } from './router.js';
+import { presetSection } from './crate.js';
 
 let current = null;
 
@@ -114,7 +115,9 @@ function slideBody(s) {
       return [eyebrow, headline(), el('ol', { class: 'rc-list' }, s.list.map((it, i) =>
         el('li', { class: 'rc-list-item', style: { '--i': i } },
           el('span', { class: 'rc-list-num num' }, String(i + 1)),
-          it.org ? logoOrb(it.org, { shape: it.org.kind === 'club' ? 'circle' : 'square', size: 'node' }) : null,
+          it.org ? (present(it.org.cover)
+            ? el('span', { class: 'rc-thumb' }, el('img', { src: it.org.cover, alt: '', loading: 'lazy' }))
+            : logoOrb(it.org, { shape: it.org.kind === 'club' ? 'circle' : 'square', size: 'node' })) : null,
           el('span', { class: 'rc-list-text' }, el('span', { class: 'rc-list-title' }, it.title), present(it.subtitle) && el('span', { class: 'rc-list-sub' }, it.subtitle)))))];
     case 'grid':
       return [eyebrow, headline(), el('ul', { class: 'rc-grid' }, s.list.map((it, i) =>
@@ -166,9 +169,10 @@ export function openRecap({ onClose } = {}) {
     card.style.setProperty('--c1', c1);
     card.style.setProperty('--c2', c2);
     card.dataset.layout = s.layout;
+    // A page from the booklet: the track number, a CD printed in this slide's color, then the content.
     const content = el('div', { class: `rc-slide rc-slide--${s.layout}` },
-      el('span', { class: 'rc-blob rc-blob--a', 'aria-hidden': 'true' }),
-      el('span', { class: 'rc-blob rc-blob--b', 'aria-hidden': 'true' }),
+      el('span', { class: 'rc-disc', 'aria-hidden': 'true' }, el('span', { class: 'rc-disc-label' })),
+      el('span', { class: 'rc-track', 'aria-hidden': 'true' }, `Track ${String(i + 1).padStart(2, '0')} / ${String(slides.length).padStart(2, '0')}`),
       el('div', { class: 'rc-content' }, slideBody(s)));
     if (s.layout === 'outro') content.querySelector('.rc-content').append(outroActions());
     stage.replaceChildren(content);
@@ -184,7 +188,7 @@ export function openRecap({ onClose } = {}) {
     const email = (p.contact?.links ?? []).find(l => l.type === 'email');
     return el('div', { class: 'rc-actions' },
       email && el('a', { class: 'pill-btn pill-btn--solid', href: email.url }, 'Email James'),
-      el('button', { class: 'pill-btn', type: 'button', onClick: () => { overlay.close(); navigate(''); requestAnimationFrame(() => document.querySelector('.experience')?.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth' })); } }, 'Explore my experience'),
+      el('button', { class: 'pill-btn', type: 'button', onClick: () => { presetSection('experience'); overlay.close(); navigate(''); } }, 'Explore my experience'),
       linkedIn && el('a', { class: 'pill-btn', href: linkedIn.url, target: '_blank', rel: 'noopener' }, 'LinkedIn'),
       el('button', { class: 'pill-btn', type: 'button', onClick: () => show(0) }, 'Replay'));
   }

@@ -15,7 +15,8 @@ import { store } from './data.js';
 const KEYS = {
   session: 'jds-owner-session',
   demoSubs: 'jds-demo-submissions',
-  demoFeatured: 'jds-demo-featured'
+  demoFeatured: 'jds-demo-featured',
+  demoOwnerPick: 'jds-demo-owner-pick'
 };
 
 const ls = {
@@ -121,6 +122,49 @@ export async function fetchFeatured() {
   } catch {
     return null;
   }
+}
+
+/* ---------- James's own pick (the "James recommends" shelf talker) ---------- */
+
+let ownerPickTable = true;   // false once we learn supabase/004_owner_pick.sql hasn't been run
+
+/** James's current recommendation, or null. Never throws. */
+export async function fetchOwnerPick() {
+  if (!isLive()) return ls.get(KEYS.demoOwnerPick);
+  if (!ownerPickTable) return null;
+  try {
+    const res = await fetch(`${base()}/rest/v1/owner_pick?select=song,artist,note,${DETAIL_COLS},updated_at&id=eq.1`, { headers: anonHeaders() });
+    if (!res.ok) { if (res.status === 404) ownerPickTable = false; return null; }
+    return (await res.json())[0] ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/** Saves James's recommendation (owner only). track: a Spotify search result or { name, artists }. */
+export async function setOwnerPick(track, note) {
+  const row = {
+    id: 1,
+    song: tidy(track?.name, 120),
+    artist: tidy(track?.artists, 120) || null,
+    note: tidy(note, 280) || null,
+    updated_at: new Date().toISOString(),
+    ...trackDetails(track)
+  };
+  if (!row.song) throw new Error('Pick a song first.');
+  if (!isLive()) { ls.set(KEYS.demoOwnerPick, row); return row; }
+  try {
+    await ownerFetch('/rest/v1/owner_pick?on_conflict=id', {
+      method: 'POST',
+      headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
+      body: JSON.stringify(row)
+    });
+  } catch (err) {
+    if (err instanceof AuthError) throw err;
+    throw new Error('Couldn’t save it. If this is the first time, run supabase/004_owner_pick.sql in Supabase.');
+  }
+  ownerPickTable = true;
+  return row;
 }
 
 /* ---------- Owner session ---------- */

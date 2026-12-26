@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>James Shin · Product · Strategy · Media</title>
-  <meta name="theme-color" content="#0B0B0F">
+  <meta name="theme-color" content="#DADAD7">
   <meta name="description" content="James Shin: product, strategy, and media. Finance, Data Science, and Computer Science at NYU Stern, with experience at Strategy&amp;, Xing Fu Tang, Methix, and SoFi.">
   <link rel="canonical" href="https://jamesdshin.com/">
   <!-- Link previews (iMessage, LinkedIn, Slack, X) -->
@@ -27,92 +27,53 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:ital,wght@0,400;0,500;0,600;0,700;1,500&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap">
 
+  <!-- Older sheets still style the shared pop-ups (welcome, Recap, map, video); crate.css is the site. -->
   <link rel="stylesheet" href="./css/style.css">
   <link rel="stylesheet" href="./css/artist.css">
   <link rel="stylesheet" href="./css/features.css">
   <link rel="stylesheet" href="./css/org.css">
+  <link rel="stylesheet" href="./css/crate.css">
   <script type="module" src="./js/main.js"></script>
 </head>
 <body>
   <noscript>
-    <div style="max-width:560px;margin:15vh auto;padding:24px;font-family:system-ui,sans-serif;color:#F5F5F7;line-height:1.5">
+    <div style="max-width:560px;margin:15vh auto;padding:24px;font-family:system-ui,sans-serif;color:#151515;line-height:1.5">
       <h1 style="font-size:40px;margin:0 0 8px">James Shin</h1>
-      <p style="margin:0 0 16px;color:#A1A1AE">Product, strategy, and media. Finance, Data Science, and Computer Science at NYU Stern.</p>
-      <p style="margin:0">This site needs JavaScript. Reach me at <a style="color:#6B92FF" href="mailto:james.shin@stern.nyu.edu">james.shin@stern.nyu.edu</a> or on <a style="color:#6B92FF" href="https://www.linkedin.com/in/james-shin-nyu/">LinkedIn</a>.</p>
+      <p style="margin:0 0 16px;color:#555">Product, strategy, and media. Finance, Data Science, and Computer Science at NYU Stern.</p>
+      <p style="margin:0">This site needs JavaScript. Reach me at <a href="mailto:james.shin@stern.nyu.edu">james.shin@stern.nyu.edu</a> or on <a href="https://www.linkedin.com/in/james-shin-nyu/">LinkedIn</a>.</p>
     </div>
   </noscript>
   <button class="skip-link" type="button" id="skip-link">Skip to content</button>
 
-  <div class="app" id="app">
-    <!-- Sidebar (desktop) / icon rail (tablet) — hidden on mobile -->
-    <aside class="sidebar" aria-label="Sidebar">
-      <a class="brand" href="#/" aria-label="Home">
-        <span class="brand-mark" aria-hidden="true">JS</span>
-        <span class="brand-name" id="brand-name"></span>
-      </a>
-
-      <nav class="nav" aria-label="Primary">
-        <a class="nav-item" href="#/" data-nav="home">
-          <span class="nav-icon" data-icon="home" aria-hidden="true"></span>
-          <span class="nav-label">Home</span>
+  <div class="site" id="app">
+    <header class="hdr">
+      <nav class="hdr-nav" aria-label="Primary">
+        <a class="pill pill--brand" href="#/" data-nav="home" aria-label="Home: the crate">
+          <b id="brand-name">James Shin</b><span class="pill-reg" aria-hidden="true">✳</span><span>Discography</span>
         </a>
-        <a class="nav-item" href="#/search" data-nav="search">
-          <span class="nav-icon" data-icon="search" aria-hidden="true"></span>
-          <span class="nav-label">Search</span>
-        </a>
-        <a class="nav-item" href="#/owner" data-nav="owner" data-owner-only hidden>
-          <span class="nav-icon" data-icon="queue" aria-hidden="true"></span>
-          <span class="nav-label">Favorite songs</span>
-        </a>
+        <a class="pill" href="#/about" data-nav="about">About</a>
+        <a class="pill" href="#/contact" data-nav="contact">Contact</a>
+        <a class="pill" href="#/recap" data-nav="recap">Recap</a>
+        <a class="pill" href="#/owner" data-nav="owner" data-owner-only hidden>Songs</a>
       </nav>
+      <div class="hdr-right">
+        <button class="pill hdr-help" id="hdr-help" type="button" aria-label="How this site works" title="How this site works">?</button>
+        <div class="hdr-snd" id="hdr-snd"></div>
+        <div class="hdr-now" id="hdr-now"></div>
+        <a class="hdr-thumb" id="hdr-thumb" href="#/about" aria-label="About James"></a>
+      </div>
+    </header>
 
-      <section class="library" aria-labelledby="library-title">
-        <h2 class="library-title" id="library-title">
-          <span class="nav-icon" data-icon="library" aria-hidden="true"></span>
-          <span class="nav-label">Your Library</span>
-        </h2>
-        <ul class="library-list" id="library-list"></ul>
-      </section>
-    </aside>
-
-    <!-- Main scrolling content: the router renders views into #view -->
     <main class="main" id="main" tabindex="-1">
-      <header class="topbar" id="topbar">
-        <div class="topbar-nav">
-          <button class="nav-arrow" id="nav-back" type="button" aria-label="Go back" title="Go back" data-icon="chevronLeft"></button>
-          <button class="nav-arrow" id="nav-fwd" type="button" aria-label="Go forward" title="Go forward" data-icon="chevronRight"></button>
-        </div>
-        <div class="topbar-title" id="topbar-title"></div>
-      </header>
       <div class="view" id="view"></div>
     </main>
 
-    <!-- Persistent now-playing bar -->
-    <section class="now-playing" id="now-playing" aria-label="Now playing"></section>
-
-    <!-- Mobile bottom tab bar -->
-    <nav class="tabbar" aria-label="Mobile navigation">
-      <a class="tab" href="#/" data-nav="home">
-        <span class="tab-icon" data-icon="home" aria-hidden="true"></span><span>Home</span>
-      </a>
-      <a class="tab" href="#/search" data-nav="search">
-        <span class="tab-icon" data-icon="search" aria-hidden="true"></span><span>Search</span>
-      </a>
-      <a class="tab" href="#/owner" data-nav="owner" data-owner-only hidden>
-        <span class="tab-icon" data-icon="queue" aria-hidden="true"></span><span>Songs</span>
-      </a>
-      <a class="tab" href="#/liked" data-nav="liked">
-        <span class="tab-icon" data-icon="heart" aria-hidden="true"></span><span>Liked</span>
-      </a>
-      <a class="tab" href="#/recap" data-nav="recap">
-        <span class="tab-icon" data-icon="recap" aria-hidden="true"></span><span>Recap</span>
-      </a>
-      <button class="tab" type="button" data-nav="contact" id="tab-contact">
-        <span class="tab-icon" data-icon="mail" aria-hidden="true"></span><span>Contact</span>
-      </button>
-    </nav>
+    <!-- Analog texture: film grain, two soft light leaks, a vignette (decorative, never clickable) -->
+    <div class="fx" aria-hidden="true">
+      <i class="fx-leak fx-leak--a"></i><i class="fx-leak fx-leak--b"></i><i class="fx-tint"></i><i class="fx-tint"></i><i class="fx-vig"></i><i class="fx-grain"></i>
+    </div>
   </div>
 
   <div class="toast-region" id="toast-region" role="status" aria-live="polite"></div>
