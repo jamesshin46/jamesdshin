@@ -124,7 +124,7 @@ export function openVideo(cover) {
     el('div', { class: 'video-frame' }, youtubeEmbed(cover)),
     el('div', { class: 'video-meta' },
       el('div', {},
-        el('p', { class: 'video-title' }, cover.title),
+        el('p', { class: 'video-title' }, cover.title.replace(/\s*—\s*/g, ', ')),
         el('p', { class: 'video-sub' }, [cover.channel ?? cover.crew, views != null ? `${formatNumber(views)} views` : null].filter(present).join(' · '))),
       el('a', { class: 'pill-btn pill-btn--sm', href: youtubeUrl(cover), target: '_blank', rel: 'noopener' },
         'Open on YouTube', el('span', { html: icon('external', { size: 14 }) })))));

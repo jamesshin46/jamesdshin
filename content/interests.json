@@ -2,6 +2,7 @@
   "interests": [
     {
       "id": "cafes",
+      "cover": "assets/covers/cafes.jpg",
       "label": "Cafés",
       "emoji": "☕",
       "caption": "Open my ranked café map",
@@ -10,6 +11,7 @@
     },
     {
       "id": "asianfood",
+      "cover": "assets/covers/asianfood.jpg",
       "label": "Asian Cuisine",
       "emoji": "🍜",
       "caption": "Open my ranked food map",
@@ -26,6 +28,7 @@
     },
     {
       "id": "dance",
+      "cover": "assets/covers/choreography.jpg",
       "label": "Choreography",
       "emoji": "💃",
       "caption": "40+ covers",

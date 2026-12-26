@@ -36,7 +36,7 @@ export function initOwnerGesture() {
   syncOwnerNav();
 }
 
-export function openLogin() {
+export function openLogin({ onSuccess = null } = {}) {
   const o = openOverlay({ label: 'Owner view', className: 'overlay--card' });
   const pw = el('input', { class: 'w-input', type: 'password', autocomplete: 'current-password', placeholder: 'Password', 'aria-label': 'Password', autofocus: true });
   const error = el('p', { class: 'w-error', role: 'alert' });
@@ -59,7 +59,7 @@ export function openLogin() {
       o.close({ silent: true });
       syncOwnerNav();
       toast('Owner view unlocked');
-      navigate('owner');
+      if (onSuccess) onSuccess(); else navigate('owner');
     } catch (err) {
       error.textContent = err.message;
       btn.disabled = false;

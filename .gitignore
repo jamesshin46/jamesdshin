@@ -1,0 +1,10 @@
+# Reference GIFs of the landing-page concept (local only, ~16 MB)
+docs/references/landing/
+
+# local secrets (image-generation key)
+.env
+
+# local AI tooling (not part of the website)
+.claude/
+.agents/
+skills-lock.json

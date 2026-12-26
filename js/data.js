@@ -16,6 +16,7 @@ const FILES = {
   clubs: 'content/clubs.json',
   education: 'content/education.json',
   covers: 'content/covers.json',
+  turntable: 'content/turntable.json',
   backend: 'content/backend.json'
 };
 const VIEWS_FILE = 'data/views.json';
@@ -33,6 +34,7 @@ export const store = {
   clubs: [],
   education: [],
   covers: [],
+  turntable: { parts: [] },
   backend: {},
   views: { updatedAt: null, totalViews: null, videos: {} }
 };
@@ -166,6 +168,7 @@ export async function loadAll() {
   allOrgs().forEach(o => orgsById.set(o.id, o));
   store.covers = arr(raw.covers?.covers).filter(c => present(c?.id) && present(c?.title) && present(c?.youtubeId));
   store.backend = obj(raw.backend);
+  store.turntable = { ...obj(raw.turntable), parts: arr(raw.turntable?.parts).filter(x => present(x?.id) && present(x?.layer)) };
   store.views = normalizeViews(rawViews);
 
   store.todos = todos;

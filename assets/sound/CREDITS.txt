@@ -1,0 +1,12 @@
+Sounds and music used on jamesdshin.com
+
+Effects
+  tick.wav   (click_003)    Kenney, "Interface Sounds" (www.kenney.nl), CC0 1.0 Public Domain
+  open.wav   (question_004) Kenney, "Interface Sounds", CC0 1.0
+  lid.wav    (question_002) Kenney, "Interface Sounds", CC0 1.0
+             https://kenney.nl/assets/interface-sounds  (credit not required; given with thanks)
+
+Music
+  lofi-chill.m4a  "Chill Lofi Inspired" by omfgdude, CC0 1.0  https://opengameart.org/content/chill-lofi-inspired
+  lofi-again.m4a  "Lofi again" by omfgdude, CC0 1.0           https://opengameart.org/node/94840
+  crackle.m4a     Made for this site (generated vinyl dust + hiss loop), CC0.

@@ -5,6 +5,7 @@
 // Remembers (in this browser only) that it was answered or skipped, so it shows once.
 
 import { store } from './data.js';
+import { catalog } from './catalog.js';
 import { el, present, debounce } from './utils.js';
 import { openOverlay } from './modal.js';
 import { submitSong, searchSongs, songSearchEnabled } from './backend.js';
@@ -26,13 +27,10 @@ function field(label, input, { optional = false, hint = null, id } = {}) {
     hint);
 }
 
-function miniEq() {
-  return el('span', { class: 'w-eq', 'aria-hidden': 'true' }, [0, 1, 2, 3, 4].map(i => el('span', { style: { '--i': i } })));
-}
 
 /* ---------- Song search combobox ---------- */
 
-function songPicker({ onChange }) {
+export function songPicker({ onChange }) {
   const listId = 'w-song-results';
   const input = el('input', {
     class: 'w-input', id: 'w-song', type: 'text', name: 'song', maxlength: '120', autocomplete: 'off',
@@ -182,9 +180,15 @@ export function openWelcome({ onDone } = {}) {
       el('button', { class: 'w-skip', type: 'button', onClick: () => o.close() }, present(w.skipLabel) ? w.skipLabel : 'Skip for now')));
 
   const card = el('div', { class: 'welcome-card' },
+    // A blank jewel case waiting for the visitor's song: the next track after the last album in the crate.
     el('div', { class: 'w-hero', 'aria-hidden': 'true' },
+      el('span', { class: 'w-hero-tag mono' }, 'Request line'),
       el('span', { class: 'w-vinyl' }, el('span', { class: 'w-vinyl-label' })),
-      miniEq()),
+      el('span', { class: 'w-case' },
+        el('span', { class: 'w-case-art' },
+          el('span', { class: 'w-case-no mono' }, `No. ${String(catalog().items.length + 1).padStart(2, '0')}`),
+          el('span', { class: 'w-case-hand' }, 'your song here')),
+        el('span', { class: 'w-case-hinge' }))),
     el('div', { class: 'w-body' },
       el('p', { class: 'micro w-eyebrow' }, present(w.eyebrow) ? w.eyebrow : 'Welcome in'),
       el('h2', { class: 'w-title' }, present(w.title) ? w.title : 'Before you press play…'),
@@ -207,6 +211,9 @@ export function openWelcome({ onDone } = {}) {
     card.querySelector('.w-actions .w-submit')?.focus();
   }
 
+  // A validation message goes away as soon as the visitor fixes things.
+  form.addEventListener('input', () => { error.textContent = ''; });
+  form.addEventListener('click', e => { if (e.target.closest('.w-option')) error.textContent = ''; });
   form.addEventListener('submit', async e => {
     e.preventDefault();
     error.textContent = '';

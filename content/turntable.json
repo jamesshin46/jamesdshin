@@ -1,0 +1,62 @@
+{
+  "kicker": "The full album",
+  "headline": "Open the case to see what's inside.",
+  "_design": "Which staging of the album the landing uses: \"gatefold\", \"jewel\", \"pages\", \"turntable\" or \"box\". Add ?album=NAME to the URL to preview another without changing this.",
+  "design": "gatefold",
+  "_help": "The landing module: an album that comes to life. Click it: the vinyl drops into the center and the other pieces orbit around it. Click a piece and it flips over into a page (the back of the album). The vinyl is the center piece. section = about | experience | clubs | education | interests | contact. No em dashes.",
+  "explodeLabel": "Open the album",
+  "assembleLabel": "Close the album",
+  "hintAssembled": "James Shin · the full album",
+  "hintApart": "Click a piece to open it.",
+  "parts": [
+    {
+      "id": "cover",
+      "num": "01",
+      "layer": "About me",
+      "section": "about",
+      "line": "Who I am and how I think.",
+      "color": "#B9C3D6"
+    },
+    {
+      "id": "record",
+      "num": "02",
+      "layer": "Experience",
+      "section": "experience",
+      "line": "Every role, newest first.",
+      "color": "#4F7CFF"
+    },
+    {
+      "id": "cards",
+      "num": "03",
+      "layer": "Clubs & communities",
+      "section": "clubs",
+      "line": "The communities I lead and perform with.",
+      "color": "#E0457B"
+    },
+    {
+      "id": "booklet",
+      "num": "04",
+      "layer": "Education",
+      "section": "education",
+      "line": "The foundation everything sits on.",
+      "color": "#8E6CCB"
+    },
+    {
+      "id": "stickers",
+      "num": "05",
+      "layer": "Off the record",
+      "section": "interests",
+      "line": "Food, dance, music, and what keeps me going.",
+      "color": "#E2563B"
+    },
+    {
+      "id": "postcard",
+      "num": "06",
+      "layer": "Get in touch",
+      "section": "contact",
+      "line": "Let's make the connection.",
+      "color": "#2FB6C9"
+    }
+  ],
+  "hintApartTouch": "Tap a piece to open it."
+}

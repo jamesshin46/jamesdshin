@@ -3,6 +3,7 @@
   "clubs": [
     {
       "id": "knesis",
+      "cover": "assets/covers/knesis.jpg",
       "name": "KNESIS",
       "color": "#8E6CCB",
       "logo": {
@@ -104,6 +105,7 @@
           "name": "Aelfric Eden",
           "category": "Streetwear",
           "logo": "assets/collab_aelfriceden_logo.png",
+          "logoBg": "#2A47C9",
           "color": "#2A47C9",
           "url": "https://www.aelfriceden.com/"
         },
@@ -118,6 +120,7 @@
     },
     {
       "id": "acu",
+      "cover": "assets/covers/acu.jpg",
       "name": "Asian Cultural Union",
       "color": "#D7262B",
       "logo": {
@@ -241,6 +244,7 @@
     },
     {
       "id": "bap",
+      "cover": "assets/covers/bap.jpg",
       "name": "Beta Alpha Psi",
       "color": "#B5121B",
       "logo": {
@@ -324,6 +328,7 @@
     },
     {
       "id": "techatnyu",
+      "cover": "assets/covers/techatnyu.jpg",
       "name": "Tech@NYU",
       "color": "#7C3AED",
       "logo": {
@@ -369,6 +374,7 @@
     },
     {
       "id": "netimpact",
+      "cover": "assets/covers/netimpact.jpg",
       "name": "Net Impact",
       "color": "#1C7ED6",
       "logo": {
@@ -437,6 +443,7 @@
     },
     {
       "id": "synchronic",
+      "cover": "assets/covers/synchronic.jpg",
       "name": "Synchronic Dance Team",
       "color": "#8B2D55",
       "logo": {

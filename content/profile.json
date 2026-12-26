@@ -17,11 +17,58 @@
     "org": "nyu"
   },
   "headshot": "assets/headshot.jpg",
+  "_coverHelp": "Album-cover art for the About and Contact cases in the crate (square images in assets/covers/). Remove a line to fall back to the generated cover.",
+  "aboutCover": "assets/covers/about.jpg",
+  "contactCover": "assets/covers/contact.jpg",
   "aboutImage": "assets/about_photo.jpg",
   "cutout": "assets/headshot_cutout.avif",
   "bannerImage": "assets/hero_banner_bg.jpg",
   "verifiedLabel": "Verified Artist",
   "aboutHeadline": "Hi, I'm James.",
+  "_onboardingHelp": "First-visit walkthrough (4 cards, shown once per browser; the ? pill in the header reopens it). Wrap words in **double asterisks** to bold them. bodyTouch / noteTouch replace the text on phones. art = covers | flip | shortcuts | sound. No em dashes.",
+  "onboarding": {
+    "skipLabel": "Skip",
+    "nextLabel": "Next",
+    "backLabel": "Back",
+    "finishLabel": "Next: leave a song",
+    "finishLabelDone": "Start browsing",
+    "cards": [
+      {
+        "art": "covers",
+        "eyebrow": "Now open",
+        "title": "Welcome to the listening room.",
+        "body": "Somewhere between a record store and a quiet room with good speakers. The albums in this crate are mine, each one a chapter worth opening. Browse slowly, or skip ahead.",
+        "note": "Short on time? Open the **Index** for everything at a glance."
+      },
+      {
+        "art": "flip",
+        "eyebrow": "How to browse",
+        "title": "Flip through, then pull one out.",
+        "body": "**Scroll** to flip through the crate. The album in front slides out so you can read its title. **Click** it to open the case: the CD comes out and the liner notes tell the full story, what I worked on, the roles I held, and what came of it.",
+        "bodyTouch": "**Swipe** to flip through the crate. The album in front slides out so you can read its title. **Tap** it to open the case: the CD comes out and the liner notes tell the full story, what I worked on, the roles I held, and what came of it.",
+        "note": "Arrow keys and Enter work too.",
+        "noteTouch": ""
+      },
+      {
+        "art": "shortcuts",
+        "eyebrow": "Shortcuts",
+        "title": "Jump to what you're looking for.",
+        "items": [
+          "**Section tabs** sticking out of the crate, and the buttons in the corner, narrow it to Experience, Clubs, Education or Off the record.",
+          "**Index** shows everything as a list, with search.",
+          "**Recap** is a quick story-style tour, about a minute long."
+        ]
+      },
+      {
+        "art": "sound",
+        "eyebrow": "Before you press play",
+        "title": "Turn it up, if you like.",
+        "body": "The **Sound** button at the top adds soft lofi music and quiet effects. Both stay off until you turn them on. On the crate you'll also find my current song pick, plus one from a visitor like you.",
+        "bodyTouch": "The **Sound** button at the top adds soft lofi music and quiet effects. Both stay off until you turn them on. On the About page you'll also find my current song pick, plus one from a visitor like you.",
+        "note": "Every detail here, from the crate to the sound, was designed and built by me."
+      }
+    ]
+  },
   "welcome": {
     "eyebrow": "Welcome in",
     "title": "Before you press play…",
