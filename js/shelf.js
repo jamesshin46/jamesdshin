@@ -1,4 +1,5 @@
-// Shelf talkers: the little handwritten cards record stores clip to their crates.
+// Shelf talkers: the little handwritten cards record stores clip to their crates. They're pinned to
+// the board (js/board.js): the home page corner, and the About page.
 //   "James recommends": James's own pick (Supabase owner_pick, or profile.json myPick as a fallback)
 //   "From the request line": the visitor song James featured (Supabase featured_song)
 // They never play audio (the lofi keeps going); each card opens the song on Spotify.
@@ -13,40 +14,14 @@ import * as api from './backend.js';
 import { openLogin } from './owner.js';
 import { songPicker } from './welcome.js';
 
-const EVENT = 'jds:shelf';
-const songUrl = s => (present(s.track_url) ? s.track_url : listenUrl(s.song, s.artist));
+export const EVENT = 'jds:shelf';
+export const songUrl = s => (present(s.track_url) ? s.track_url : listenUrl(s.song, s.artist));
 
-function card(kind, s) {
-  const james = kind === 'james';
-  return el('a', {
-    class: `st st--${kind}`, href: songUrl(s), target: '_blank', rel: 'noopener',
-    'aria-label': `${james ? 'James recommends' : 'From the request line'}: ${s.song}${s.artist ? ` by ${s.artist}` : ''}. Opens ${present(s.track_url) ? 'Spotify' : 'a search'} in a new tab`
-  },
-    el('span', { class: 'st-clip', 'aria-hidden': 'true' }),
-    el('span', { class: 'st-hand' }, james ? 'James recommends' : 'From the request line'),
-    present(s.cover_url) && el('img', { class: 'st-art', src: s.cover_url, alt: '', loading: 'lazy' }),
-    el('span', { class: 'st-song' }, s.song),
-    present(s.artist) && el('span', { class: 'st-artist' }, s.artist),
-    present(s.note) && el('span', { class: 'st-note' }, `“${s.note}”`),
-    el('span', { class: 'st-foot mono' },
-      el('span', {}, james ? 'Staff pick' : (present(s.visitor_name) ? `Picked by ${s.visitor_name}` : 'Listener pick')),
-      el('span', { class: 'st-go' }, present(s.track_url) ? 'Spotify ↗' : 'Listen ↗')));
-}
-
-/** A row of the two cards. Fills in when the data arrives; hides itself if there's nothing to show. */
-export function shelfTalkers({ className = '' } = {}) {
-  const row = el('div', { class: `st-row ${className}`.trim(), hidden: true });
-  const fill = async () => {
-    const [mine, theirs] = await Promise.all([api.fetchOwnerPick().catch(() => null), api.fetchFeatured().catch(() => null)]);
-    const pick = mine ?? fallbackPick();
-    const cards = [present(pick?.song) && card('james', pick), present(theirs?.song) && card('visitor', theirs)].filter(Boolean);
-    row.replaceChildren(...cards);
-    row.hidden = !cards.length;
-  };
-  fill();
-  const onChange = () => { if (!row.isConnected) { window.removeEventListener(EVENT, onChange); return; } fill(); };
-  window.addEventListener(EVENT, onChange);
-  return row;
+/** Both song picks: { james, visitor } (either may be null). */
+export async function loadPicks() {
+  const [mine, theirs] = await Promise.all([api.fetchOwnerPick().catch(() => null), api.fetchFeatured().catch(() => null)]);
+  const james = mine ?? fallbackPick();
+  return { james: present(james?.song) ? james : null, visitor: present(theirs?.song) ? theirs : null };
 }
 
 /** profile.json → "myPick": { song, artist, note, url } (used until a pick is saved from the site). */
@@ -85,7 +60,7 @@ export function openShelfEditor() {
   const note = el('textarea', { class: 'w-input w-textarea', rows: '2', maxlength: '280', placeholder: 'Your note: shows in italics on the card', 'aria-label': 'Your note, shown in italics on the card' });
   const now = el('div', { class: 'se-now', hidden: true });
   const err = el('p', { class: 'w-error', role: 'alert' });
-  const save = el('button', { class: 'w-submit', type: 'submit' }, 'Clip it to the crate');
+  const save = el('button', { class: 'w-submit', type: 'submit' }, 'Pin it to the board');
   const mine = el('form', { class: 'se-sec', novalidate: true },
     el('p', { class: 'se-h' }, el('span', { class: 'st-hand' }, 'James recommends')),
     now, picker.node, artist,
@@ -98,7 +73,7 @@ export function openShelfEditor() {
     now.hidden = false;
     now.replaceChildren(
       present(p.cover_url) ? el('img', { src: p.cover_url, alt: '' }) : el('span', { class: 'se-blank' }),
-      el('span', { class: 'se-txt' }, el('small', { class: 'mono' }, 'On the crate now'), el('b', {}, p.song), el('small', {}, p.artist ?? '')));
+      el('span', { class: 'se-txt' }, el('small', { class: 'mono' }, 'On the board now'), el('b', {}, p.song), el('small', {}, p.artist ?? '')));
   }).catch(() => {});
   mine.addEventListener('submit', async e => {
     e.preventDefault();
@@ -110,7 +85,7 @@ export function openShelfEditor() {
     save.disabled = true;
     try {
       await api.setOwnerPick(track, note.value);
-      toast(note.value.trim() ? 'Your pick and note are on the crate' : 'Your pick is on the crate');
+      toast(note.value.trim() ? 'Your pick and note are on the board' : 'Your pick is on the board');
       window.dispatchEvent(new Event(EVENT));
     } catch (ex) {
       err.textContent = ex.message;
@@ -147,7 +122,7 @@ export function openShelfEditor() {
 
   o.root.append(el('div', { class: 'info-card se-card' },
     el('button', { class: 'icon-btn info-close', type: 'button', 'aria-label': 'Close', html: icon('close'), onClick: () => o.close() }),
-    el('p', { class: 'mono se-eyebrow' }, 'Shelf talkers · only you can see this'),
-    el('h2', { class: 'se-title' }, 'What’s on the crate'),
+    el('p', { class: 'mono se-eyebrow' }, 'The board · only you can see this'),
+    el('h2', { class: 'se-title' }, 'What’s on the board'),
     mine, theirs));
 }

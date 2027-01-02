@@ -71,7 +71,7 @@ function resolve(slide) {
   if (Array.isArray(s.list)) s.list = s.list.map(it => {
     if (it?.source !== 'youtubeTotal') return it;
     const t = youtubeTotal();
-    return Number.isFinite(t) && t > 0 ? { ...it, title: `${(Math.floor(t / 1e5) / 10).toFixed(1).replace(/\.0$/, '')}M+` } : it;
+    return Number.isFinite(t) && t > 0 ? { ...it, title: formatCompact(t) } : it;   // same rounding as the Choreography page
   });
   if ((s.layout === 'list' || s.layout === 'chips' || s.layout === 'grid') && !(s.list ?? []).length) return null;
   if (s.layout === 'stat' && s.value == null && !present(s.stat)) return null;

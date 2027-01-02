@@ -203,7 +203,7 @@ export function initSound(slot) {
   };
   toggle.addEventListener('click', () => setOpen(panel.hidden));
   document.addEventListener('pointerdown', e => { if (!panel.hidden && !root.contains(e.target)) setOpen(false); });
-  root.addEventListener('keydown', e => { if (e.key === 'Escape' && !panel.hidden) { setOpen(false); toggle.focus(); } });
+  root.addEventListener('keydown', e => { if (e.key === 'Escape' && !panel.hidden) { e.preventDefault(); setOpen(false); toggle.focus(); } });
   skip.addEventListener('click', () => {
     track = (track + 1) % TRACKS.length;
     if (audio) loadTrack(vol.music > 0); else renderTrack();

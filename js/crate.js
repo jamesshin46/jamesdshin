@@ -3,7 +3,8 @@
 //   flip through it; the case in focus slides out of the row and its caption appears.
 //   Click the case in focus (or press Enter) to open it.
 //   Index mode: the same catalog as a searchable typographic tracklist (also the accessible view).
-//   Filter pills (bottom right) narrow both views; the row closes the gaps.
+//   Filter pills (bottom right) and the divider cards narrow both views; the row closes the gaps.
+//   Inside a section, click anywhere outside the albums (or its divider, or press Esc) to see everything.
 
 import { store } from './data.js';
 import { el, present, reducedMotion, normalizeText, debounce } from './utils.js';
@@ -16,7 +17,7 @@ import { jewelCase, coverArt, noDash } from './cover-art.js';
 import { setHandoff, T, takeReturn } from './handoff.js';
 import { sfx } from './sound.js';
 import { setAlbumTint } from './fx.js';
-import { shelfTalkers } from './shelf.js';
+import { noteBoard } from './board.js';
 
 /* Remembered between visits to the home view (e.g. back from a liner page). */
 const memory = { key: null, filter: 'all', q: '' };
@@ -26,7 +27,10 @@ const W = 250, H = 222;
 const GAP = 66;          // spacing between cases along the row
 const SPREAD = 150;      // extra air opened up around the case in focus
 const PULL_X = 150, PULL_Z = 60, LIFT = 18, TURN = 14, DROP = 260;
+const HOVER_LIFT = 14;   // a case under the pointer rises a little, so you can see which one you'll get
 const CAM_X = -20, CAM_Y = -34;
+// Screen-right in the crate's rotated world: x along cos(CAM_Y), z along sin(CAM_Y), so depth stays put.
+const SHIFT_X = Math.cos(CAM_Y * Math.PI / 180), SHIFT_Z = Math.sin(-CAM_Y * Math.PI / 180);
 
 let S = null; // live state of the mounted crate
 
@@ -91,7 +95,8 @@ export function renderCrate(view, { mode = 'crate', q = null } = {}) {
     return { item, node, i, cur: i, tgt: i, out: 0, outT: 0 };
   });
 
-  /* Divider cards between the crate's sections, record-store style (decorative; the tab filters). */
+  /* Divider cards between the crate's sections, record-store style. Clicking one narrows the crate to
+     that section; inside a section its divider stands at the front, and clicking it again lets go. */
   const SECTION = it => ({ about: 'About', experience: 'Experience', club: 'Clubs', education: 'Education' })[it.kind] ?? 'Off the record';
   const yearsOf = list => {
     const ys = list.flatMap(it => (it.org?.roles ?? []).flatMap(r => [r.start, r.end]).map(v => /present/i.test(v ?? '') ? new Date().getFullYear() : parseInt(v, 10)).filter(Number.isFinite));
@@ -114,7 +119,7 @@ export function renderCrate(view, { mode = 'crate', q = null } = {}) {
         el('span', { class: 'dv-f dv-back' }),
         el('span', { class: 'dv-f dv-edge' }));
       world.append(node);
-      dividers.push({ node, i, pos: i - 0.84 });   // tucked just behind the previous case, like a real divider
+      dividers.push({ node, i, group, home: i - 0.84, cur: i - 0.84, out: 0 });   // tucked just behind the previous case, like a real divider
     });
   }
 
@@ -169,20 +174,17 @@ export function renderCrate(view, { mode = 'crate', q = null } = {}) {
   const modes = el('div', { class: 'cr-modes', role: 'group', 'aria-label': 'View' },
     el('a', { class: 'pill', href: '#/', dataset: { m: 'crate' } }, 'Crate'),
     el('a', { class: 'pill', href: '#/index', dataset: { m: 'index' } }, 'Index'));
-  const hint = el('p', { class: 'cr-hint mono', 'aria-hidden': 'true' },
-    matchMedia('(pointer: coarse)').matches ? 'Swipe to flip · Tap to open' : 'Scroll to flip · Click to open');
+  const coarse = matchMedia('(pointer: coarse)').matches;
+  const hint = el('p', { class: 'cr-hint mono', 'aria-hidden': 'true' });
+  const hintText = f => {
+    if (f === 'all') return coarse ? 'Swipe to flip · Tap to open' : 'Scroll to flip · Click to open';
+    const label = GROUPS.find(g => g.id === f)?.label ?? 'This section';
+    return coarse ? `${label} only · Tap outside to see everything` : `${label} only · Click outside or press Esc to see everything`;
+  };
 
   const root = el('section', { class: 'cr', dataset: { mode } },
     el('h1', { class: 'sr-only' }, `${store.profile.name ?? 'James Shin'}: the discography`),
-    stage, caption, index, hint, modes, filters, shelfTalkers({ className: 'st-row--crate' }));
-  const shelf = root.querySelector('.st-row--crate');
-  // The shelf talkers sit in the empty space under the caption (clear of the crate at every position).
-  const placeShelf = () => {
-    if (!shelf || !caption.isConnected) return;
-    const r = caption.getBoundingClientRect();
-    const compact = innerWidth <= 1100 || innerHeight <= 760;
-    shelf.style.top = `${Math.round(compact ? r.bottom + 16 : Math.max(300, r.bottom + 34))}px`;
-  };
+    stage, caption, index, hint, modes, filters, noteBoard());
   view.append(root);
 
   /* ---------- State + engine ---------- */
@@ -204,6 +206,9 @@ export function renderCrate(view, { mode = 'crate', q = null } = {}) {
     S.scale = narrow ? Math.min(0.78, r.width / 470) : r.width < 1100 ? Math.min(0.85, r.height / 1050) : Math.max(0.62, Math.min(1.15, Math.min(r.width / 1500, r.height / 820) * 1.05));
     S.cx = narrow ? r.width * 0.36 : r.width < 1100 ? r.width * 0.5 : r.width * 0.56;
     S.cy = narrow ? r.height * 0.56 : r.width < 1100 ? r.height * 0.56 : r.height * 0.5;
+    // Phones: the crate sits left of centre, so the case facing the viewer would land half off the
+    // left edge. Slide it sideways (in screen space) so it opens, and comes home, fully on screen.
+    S.openShift = narrow ? (r.width / 2 - S.cx) / (S.scale * 1.07) + 147 : 0;
   }
 
   function relayout() {
@@ -222,6 +227,8 @@ export function renderCrate(view, { mode = 'crate', q = null } = {}) {
     rows.forEach(({ item, row }) => (row.hidden = !(f === 'all' || item.group === f) || !matches(item)));
     empty.hidden = rows.some(r => !r.row.hidden);
     filters.querySelectorAll('.cr-filter').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.f === f)));
+    root.classList.toggle('is-filtered', f !== 'all');
+    hint.textContent = hintText(f);
     kick();
   }
 
@@ -266,7 +273,6 @@ export function renderCrate(view, { mode = 'crate', q = null } = {}) {
     cap.btn.replaceChildren(actionLabel(it), el('span', { class: 'cr-open-arrow', html: icon('chevronRight', { size: 16 }) }));
     caption.classList.remove('is-swap');
     void caption.offsetWidth;
-    placeShelf();
     if (!rm) caption.classList.add('is-swap');
     // roving tabindex: only the case in focus is tabbable
     cases.forEach(x => x.node.setAttribute('tabindex', x === c ? '0' : '-1'));
@@ -290,30 +296,51 @@ export function renderCrate(view, { mode = 'crate', q = null } = {}) {
     for (const c of cases) {
       c.cur += (c.tgt - c.cur) * kS;
       c.out += (c.outT - c.out) * kS;
-      if (Math.abs(c.tgt - c.cur) > 0.001 || Math.abs(c.outT - c.out) > 0.001) moving = true;
+      const hovT = S.hover === c && !S.opening ? 1 : 0;
+      c.hov = (c.hov ?? 0) + (hovT - (c.hov ?? 0)) * kF;
+      if (Math.abs(c.tgt - c.cur) > 0.001 || Math.abs(c.outT - c.out) > 0.001 || Math.abs(hovT - c.hov) > 0.002) moving = true;
       const d = c.cur - S.focus;
       const spread = SPREAD * Math.tanh(d * 1.1);
       let p = Math.max(0, 1 - Math.abs(d));
       p = p * p * (3 - 2 * p);
       if (c.out > 0.5) p = 0;
-      let x = p * PULL_X, y = -p * LIFT + c.out * DROP, z = -(d * GAP + spread) + p * PULL_Z, ry = p * TURN, rx = 0, s = 1;
+      let x = p * PULL_X, y = -p * LIFT + c.out * DROP - c.hov * HOVER_LIFT * (1 - p), z = -(d * GAP + spread) + p * PULL_Z, ry = p * TURN, rx = 0, s = 1;
       if (S.opening && S.opening.c === c) {
         const o = S.opening.k;
         x = x * (1 - o); y = y * (1 - o) - o * 10; z = z * (1 - o) + o * 260;
+        if (S.openShift) { x += o * S.openShift * SHIFT_X; z -= o * S.openShift * SHIFT_Z; }
         ry = ry * (1 - o) - CAM_Y * o; rx = -CAM_X * o; s = 1 + o * 0.15;
       }
-      const fade = Math.max(0, Math.min(1, (Math.abs(d) - 15) / 4));
+      let fade = Math.max(0, Math.min(1, (Math.abs(d) - 15) / 4));
+      // While a case comes out toward the viewer (or goes back), the cases standing in front of it
+      // step aside: it would otherwise pass straight through them (a white wedge across its cover).
+      if (S.opening && S.opening.c !== c && c.cur < S.opening.c.cur) {
+        const g = Math.min(1, S.opening.k * 3);
+        fade = Math.max(fade, g * g * (3 - 2 * g));
+      }
       c.node.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, ${z.toFixed(1)}px) rotateY(${ry.toFixed(2)}deg) rotateX(${rx.toFixed(2)}deg) scale(${s})`;
       c.node.style.opacity = String(Math.max(0, (1 - c.out) * (1 - fade)).toFixed(3));
       c.node.style.visibility = c.out > 0.98 || fade >= 1 ? 'hidden' : '';
     }
+    // Dividers: in the whole crate each stands just before its section; inside a section only that
+    // section's divider stays, at the front of the row (the way back out).
+    const f = memory.filter;
+    const active = f === 'all' ? null : dividers.find(dv => dv.group === f);
     for (const dv of dividers) {
-      const d = dv.pos - S.focus;
+      const tgt = active === dv ? -0.84 : dv.home;
+      const outT = S.opening || (f !== 'all' && active !== dv) ? 1 : 0;
+      dv.cur += (tgt - dv.cur) * kS;
+      dv.out += (outT - dv.out) * kS;
+      if (Math.abs(tgt - dv.cur) > 0.001 || Math.abs(outT - dv.out) > 0.001) moving = true;
+      const d = dv.cur - S.focus;
       const z = -(d * GAP + SPREAD * Math.tanh(d * 1.1));
-      const hide = memory.filter !== 'all' || S.opening ? 1 : 0;
-      dv.node.classList.toggle('is-off', !!hide);
-      dv.node.style.transform = `translate3d(0px, ${(hide * DROP).toFixed(1)}px, ${z.toFixed(1)}px)`;
-      dv.node.style.opacity = hide ? '0' : String(Math.max(0, 1 - Math.max(0, (Math.abs(d) - 15) / 4)));
+      dv.node.classList.toggle('is-off', outT === 1);
+      dv.node.classList.toggle('is-active', active === dv);
+      // The divider standing right in front of the album in focus would swallow clicks meant for
+      // that album; only its tab stays clickable there.
+      dv.node.classList.toggle('is-near', d > -1.5 && d < 0);
+      dv.node.style.transform = `translate3d(0px, ${(dv.out * DROP).toFixed(1)}px, ${z.toFixed(1)}px)`;
+      dv.node.style.opacity = String(Math.max(0, (1 - dv.out) * (1 - Math.max(0, Math.min(1, (Math.abs(d) - 15) / 4)))).toFixed(3));
     }
     updateCaption();
     if (moving || S.opening) kick();
@@ -381,16 +408,27 @@ export function renderCrate(view, { mode = 'crate', q = null } = {}) {
   stage.addEventListener('pointerup', endDrag);
   stage.addEventListener('pointercancel', endDrag);
 
+  // Hover: the case under the pointer lifts slightly (mouse only; touch has no hover).
+  stage.addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse' || drag?.moved) return;
+    const n = e.target.closest?.('.cr-case');
+    const h = n ? cases[+n.dataset.i] : null;
+    if (h !== S.hover) { S.hover = h; kick(); }
+  });
+  stage.addEventListener('pointerleave', () => { if (S.hover) { S.hover = null; kick(); } });
+
   stage.addEventListener('click', e => {
-    const tab = e.target.closest('.dv-tab');
-    if (tab && !suppressClick) {
-      const dv = dividers.find(d => d.node === tab.closest('.dv'));
-      if (dv) memory.key = items[dv.i].key;   // open on the album standing right behind this tab
-      setFilter(tab.closest('.dv').dataset.group);
+    const dvNode = e.target.closest('.dv');
+    if (dvNode) {
+      if (suppressClick) return;
+      if (dvNode.classList.contains('is-active')) { setFilter('all'); return; }   // the way back out
+      const dv = dividers.find(d => d.node === dvNode);
+      if (dv) memory.key = items[dv.i].key;   // open on the album standing right behind this divider
+      setFilter(dv?.group ?? dvNode.dataset.group);
       return;
     }
     const node = e.target.closest('.cr-case');
-    if (!node) return;
+    if (!node) return;   // empty space: handled below (leaves a section)
     e.preventDefault();
     if (suppressClick || S.opening) return;
     const c = cases[+node.dataset.i];
@@ -399,6 +437,20 @@ export function renderCrate(view, { mode = 'crate', q = null } = {}) {
     if (vi === focusIdx()) open(c);
     else setTarget(vi);
   });
+
+  // Inside a section, a click anywhere that isn't an album or a control steps back out to the whole crate.
+  root.addEventListener('click', e => {
+    if (memory.filter === 'all' || root.dataset.mode !== 'crate' || suppressClick || S.opening) return;
+    if (e.target.closest('a, button, input, label, .cr-case, .dv, .nb, .cr-index')) return;
+    setFilter('all');
+  });
+  const onEsc = e => {
+    if (!root.isConnected) { window.removeEventListener('keydown', onEsc); return; }
+    if (e.key !== 'Escape' || e.defaultPrevented || memory.filter === 'all' || root.dataset.mode !== 'crate') return;
+    if (document.documentElement.classList.contains('has-overlay') || e.target.closest?.('input, textarea')) return;
+    setFilter('all');
+  };
+  window.addEventListener('keydown', onEsc);
 
   stage.addEventListener('keydown', e => {
     if (S.opening) return;
@@ -413,9 +465,15 @@ export function renderCrate(view, { mode = 'crate', q = null } = {}) {
   const onResize = debounce(() => { if (!root.isConnected) { window.removeEventListener('resize', onResize); return; } measure(); kick(); }, 60);
   window.addEventListener('resize', onResize);
 
+  S.dividers = dividers;
   measure();
   relayout();
   S.focus = S.target;   // no fly-in on return; first paint lands in place
+  // Dividers start where they belong too (no drifting in from the whole-crate layout).
+  {
+    const active = memory.filter === 'all' ? null : dividers.find(dv => dv.group === memory.filter);
+    dividers.forEach(dv => { dv.cur = active === dv ? -0.84 : dv.home; dv.out = memory.filter !== 'all' && active !== dv ? 1 : 0; });
+  }
   setMode(mode);
   if (ret && !rm && mode === 'crate') returnHome(ret.key);
   else if (!rm && !memory.key) intro();
@@ -428,6 +486,7 @@ function returnHome(key) {
   if (!c) return;
   S.root.classList.add('is-returning');
   S.opening = { c, k: 1 };
+  S.dividers?.forEach(dv => (dv.out = 1));   // dividers stay down until the case is home
   const t0 = performance.now(), dur = T(560);
   const step = now => {
     if (!S?.root.isConnected) return;

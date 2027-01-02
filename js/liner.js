@@ -4,7 +4,7 @@
 
 import { store, getOrg, coversFor, viewCount, hasLiveViews } from './data.js';
 import { ranked, loadLeaflet, num, hasScore, hasPin, tier, fmtScore, mapsUrl } from './places-map.js';
-import { shelfTalkers } from './shelf.js';
+import { noteWall } from './board.js';
 import { el, present, reducedMotion, daysUntil, formatCompact, toast, listenUrl } from './utils.js';
 import { icon } from './icons.js';
 import { openVideo } from './player.js';
@@ -14,7 +14,7 @@ import {
   isPreRelease, releaseDate
 } from './orgs.js';
 import { byKey, neighbors, catalog } from './catalog.js';
-import { takeHandoff, T, openedFrom, setReturn } from './handoff.js';
+import { takeHandoff, T, openedFrom, setReturn, cameFrom } from './handoff.js';
 import { sfx } from './sound.js';
 import { setAlbumTint } from './fx.js';
 import { coverArt, disc, noDash, splitTitle } from './cover-art.js';
@@ -24,9 +24,10 @@ const sec = (title, ...body) => el('section', { class: 'ln-sec' },
 
 /* ---------- The open case (left) ---------- */
 
+/* The case is also the way back: click it (or press Esc) and it shuts and goes home to the crate. */
 function openCase(item) {
-  return el('div', { class: 'oc', style: { '--c': item.color }, 'aria-hidden': 'true' },
-    el('div', { class: 'oc-tilt' },
+  return el('div', { class: 'oc', style: { '--c': item.color }, role: 'button', tabindex: '0', 'aria-label': `Close ${item.title} and put it back in the crate` },
+    el('div', { class: 'oc-tilt', 'aria-hidden': 'true' },
       el('div', { class: 'oc-tray' },
         el('span', { class: 'oc-tray-floor' }),
         el('span', { class: 'oc-hub' }),
@@ -238,7 +239,7 @@ function aboutBody(p) {
     sec('Liner notes', p.bio.map((t, i) => el('p', { class: i === 0 ? 'ln-lede' : '' }, noDash(t)))),
     p.quickFacts.length > 0 && sec('Credits', el('dl', { class: 'ln-facts ln-facts--wide' },
       p.quickFacts.map(f => el('div', {}, el('dt', { class: 'mono' }, f.label), el('dd', {}, noDash(f.value)))))),
-    shelfTalkers({ className: 'st-row--about' })
+    noteWall({ className: 'nb-wall--about' })
   ];
 }
 
@@ -262,7 +263,7 @@ function linkButton(l) {
 function contactBody(p) {
   return [
     sec('Get in touch', el('ul', { class: 'links' }, p.contact.links.map(linkButton))),
-    present(p.footer) && el('p', { class: 'ln-foot mono' }, p.footer)
+    present(p.footer) && el('p', { class: 'ln-foot mono' }, p.footer.replace('{year}', String(new Date().getFullYear())))
   ];
 }
 
@@ -415,9 +416,10 @@ export function renderLiner(view, key) {
   }
 
   const art = el('div', { class: 'ln-art' },
-    el('a', { class: 'pill ln-back', href: '#/', 'aria-label': 'Back to the crate' }, el('span', { 'aria-hidden': 'true' }, '←'), 'Back to the crate'),
     openCase(item),
-    el('p', { class: 'ln-art-cap mono' }, `No. ${item.no} / ${String(items.length).padStart(2, '0')} · ${item.title}`));
+    el('p', { class: 'ln-art-cap mono' }, `No. ${item.no} / ${String(items.length).padStart(2, '0')} · ${item.title}`),
+    el('p', { class: 'ln-art-hint mono', 'aria-hidden': 'true' },
+      el('span', { class: 'ln-art-hint-k' }, '↩'), matchMedia('(pointer: coarse)').matches ? 'Tap the case to put it back' : 'Click the case to put it back'));
 
   const sheet = el('article', { class: 'ln-sheet' },
     el('header', { class: 'ln-head' },
@@ -431,11 +433,16 @@ export function renderLiner(view, key) {
 
   const ln = el('div', { class: 'ln', style: { '--c': item.color } }, art, sheet);
   setAlbumTint(item.color);
-  ln.querySelector('.ln-back')?.addEventListener('click', e => {
-    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
-    e.preventDefault();
+  const oc = ln.querySelector('.oc');
+  oc?.addEventListener('click', () => closeOut(ln, item));
+  oc?.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); closeOut(ln, item); } });
+  const onEsc = e => {
+    if (!ln.isConnected) { window.removeEventListener('keydown', onEsc); return; }
+    if (e.key !== 'Escape' || e.defaultPrevented || document.documentElement.classList.contains('has-overlay')) return;
+    if (e.target.closest?.('input, textarea')) return;
     closeOut(ln, item);
-  });
+  };
+  window.addEventListener('keydown', onEsc);
   view.append(ln);
   if (reducedMotion()) ln.classList.add('is-still');
   else flyIn(ln, takeHandoff(item.key));
@@ -444,33 +451,55 @@ export function renderLiner(view, key) {
 /* Leaving for the crate: the opening, played backwards. The lid shuts over the disc, the booklet
    slides away, then the closed case flattens and glides to where the crate will pick it up. */
 function closeOut(ln, item) {
-  const go = () => { setReturn(item.key); location.hash = '#/'; };
+  // Back to where the album came from: a step back in history when that was the crate or the index
+  // (so the browser's Back button doesn't reopen it), otherwise the crate.
+  const go = () => { setReturn(item.key); if (cameFrom()) history.back(); else location.hash = '#/'; };
   if (reducedMotion() || ln.classList.contains('is-closing')) { go(); return; }
   const oc = ln.querySelector('.oc'), tilt = ln.querySelector('.oc-tilt'), tray = ln.querySelector('.oc-tray');
   const lid = ln.querySelector('.oc-lid'), sheet = ln.querySelector('.ln-sheet');
   if (!oc || !tilt || !tray || !lid) { go(); return; }
-  ln.classList.add('is-closing', 'is-handoff');
+  // Closed while still opening: freeze the opening where it is, so the close starts from what's on
+  // screen (no jump) and nothing from the opening fires halfway through the close.
+  [oc, tilt, lid, sheet, ln.querySelector('.oc-tray .cd'), ln.querySelector('.oc-shadow'), ...ln.querySelectorAll('.ln-art-cap, .ln-art-hint')]
+    .filter(Boolean).forEach(n => n.getAnimations().forEach(a => {
+      if (a instanceof CSSAnimation || a instanceof CSSTransition) return;   // the disc's spin, the hover tip: left alone
+      try { a.commitStyles(); } catch { /* not rendered */ }
+      a.cancel();
+    }));
+  // The lid's angle on screen right now: its transform plus the little hover tip (CSS rotate).
+  const lidAngle = (() => {
+    const v = (getComputedStyle(lid).transform.match(/matrix3d\(([^)]+)\)/)?.[1] ?? '').split(',').map(Number);
+    const base = v.length === 16 ? Math.atan2(-v[2], v[0]) * 180 / Math.PI : -172;
+    const tip = parseFloat((getComputedStyle(lid).rotate.match(/(-?[\d.]+)deg/) ?? [])[1]) || 0;
+    return base + tip;
+  })();
+  ln.classList.add('is-closing', 'is-handoff');   // (drops the hover tip; the angle above carries it)
+  lid.style.rotate = '';
+  document.documentElement.classList.add('ln-closing');
   sfx.close();
   const SHUT = T(560), GLIDE = T(620);
   const io = 'cubic-bezier(0.45, 0, 0.2, 1)';
-  lid.animate([{ transform: 'translateZ(3px) rotateY(-172deg)' }, { transform: 'translateZ(3px) rotateY(0deg)' }], { duration: SHUT, easing: io, fill: 'forwards' });
-  ln.querySelector('.oc-tray .cd')?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: SHUT * 0.6, delay: SHUT * 0.35, fill: 'forwards' });
-  sheet?.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateX(48px)', opacity: 0 }], { duration: T(460), easing: 'cubic-bezier(0.55, 0, 0.75, 0.2)', fill: 'forwards' });
-  ln.querySelectorAll('.ln-art-cap, .ln-back').forEach(n => n.animate([{ opacity: 1 }, { opacity: 0 }], { duration: T(240), fill: 'forwards' }));
+  // Single keyframes start from wherever each piece is right now.
+  lid.animate([{ transform: `translateZ(3px) rotateY(${lidAngle.toFixed(2)}deg)` }, { transform: 'translateZ(3px) rotateY(0deg)' }], { duration: SHUT, easing: io, fill: 'forwards' });
+  ln.querySelector('.oc-tray .cd')?.animate([{ opacity: 0 }], { duration: SHUT * 0.6, delay: SHUT * 0.35, fill: 'forwards' });
+  sheet?.animate([{ transform: 'translateX(48px)', opacity: 0 }], { duration: T(460), easing: 'cubic-bezier(0.55, 0, 0.75, 0.2)', fill: 'forwards' });
+  ln.querySelectorAll('.ln-art-cap, .ln-art-hint').forEach(n => n.animate([{ opacity: 0 }], { duration: T(240), fill: 'forwards' }));
+  // The soft shadow lies under the tilted case; once the case stands up it would trail off to the side.
+  ln.querySelector('.oc-shadow')?.animate([{ opacity: 0 }], { duration: SHUT * 0.9, easing: 'ease-out', fill: 'forwards' });
   // Where the crate will pick the case up: the rect it opened from, or (after a deep link) roughly centre stage.
   const tiltNow = getComputedStyle(tilt).transform;
-  tilt.style.transform = 'none';
+  const ocWas = oc.style.transform;
+  tilt.style.transform = 'none'; oc.style.transform = 'none';
   const o = oc.getBoundingClientRect(), t = tray.getBoundingClientRect();
-  tilt.style.transform = '';
+  tilt.style.transform = ''; oc.style.transform = ocWas;
   const to = openedFrom(item.key) ?? { left: innerWidth * 0.56 - 150, top: innerHeight * 0.5 - 133, width: 300 };
   const s = to.width / (t.width || 1);
   const dx = to.left - o.left - (t.left - o.left) * s;
   const dy = to.top - o.top - (t.top - o.top) * s;
   oc.style.transformOrigin = '0 0';
-  oc.animate([{ transform: 'none' }, { transform: `translate(${dx}px, ${dy}px) scale(${s})` }], { duration: GLIDE, delay: SHUT * 0.8, easing: io, fill: 'forwards' });
+  oc.animate([{ transform: `translate(${dx}px, ${dy}px) scale(${s})` }], { duration: GLIDE, delay: SHUT * 0.8, easing: io, fill: 'forwards' });
   tilt.animate([{ transform: tiltNow }, { transform: 'rotateX(0deg) rotateZ(0deg)' }], { duration: GLIDE, delay: SHUT * 0.8, easing: io, fill: 'forwards' });
-  ln.querySelector('.oc-shadow')?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: GLIDE, delay: SHUT * 0.8, fill: 'forwards' });
-  setTimeout(go, SHUT * 0.8 + GLIDE);
+  setTimeout(() => { go(); requestAnimationFrame(() => document.documentElement.classList.remove('ln-closing')); }, SHUT * 0.8 + GLIDE);
 }
 
 /* Arriving from the crate: the closed case starts exactly where the crate left it (flat, facing
@@ -502,9 +531,10 @@ function flyIn(ln, h) {
   // The disc stays hidden under the closed lid and fades up as the lid lifts (no sliver at the edge).
   ln.querySelector('.oc-tray .cd')?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: LID * 0.45, delay: LID_AT + LID * 0.08, easing: 'ease-out', fill: 'backwards' });
   ln.querySelector('.oc-shadow')?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: T(800), delay: T(250), easing: 'ease-out', fill: 'backwards' });
-  ln.querySelector('.ln-art-cap')?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: T(500), delay: T(1300), fill: 'backwards' });
+  ln.querySelectorAll('.ln-art-cap, .ln-art-hint').forEach(n => n.animate([{ opacity: 0 }, { opacity: 1 }], { duration: T(500), delay: T(1300), fill: 'backwards' }));
   sheet?.animate([{ transform: 'translateX(48px)', opacity: 0 }, { transform: 'none', opacity: 1 }],
     { duration: T(850), delay: T(300), easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'backwards' });
-  setTimeout(() => sfx.lid(), LID_AT + LID * 0.05);
-  setTimeout(() => ln.classList.remove('is-handoff'), LID_AT + LID + 100);
+  // (Skipped if the album is already closing: the close owns these by then.)
+  setTimeout(() => { if (!ln.classList.contains('is-closing')) sfx.lid(); }, LID_AT + LID * 0.05);
+  setTimeout(() => { if (!ln.classList.contains('is-closing')) ln.classList.remove('is-handoff'); }, LID_AT + LID + 100);
 }

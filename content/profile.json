@@ -25,6 +25,8 @@
   "bannerImage": "assets/hero_banner_bg.jpg",
   "verifiedLabel": "Verified Artist",
   "aboutHeadline": "Hi, I'm James.",
+  "_boardHelp": "Notes pinned to the board in the bottom-right corner, next to the filter buttons (phones and tablets: the Notes pad). Your song pick and the featured visitor song are pinned automatically. Add your own: { \"label\": \"optional handwritten heading\", \"text\": \"the note\", \"url\": \"optional link\", \"color\": \"yellow | pink | blue | green | white\" }. The first 2 show on the wall; the rest open from +N more. No em dashes.",
+  "board": [],
   "_onboardingHelp": "First-visit walkthrough (4 cards, shown once per browser; the ? pill in the header reopens it). Wrap words in **double asterisks** to bold them. bodyTouch / noteTouch replace the text on phones. art = covers | flip | shortcuts | sound. No em dashes.",
   "onboarding": {
     "skipLabel": "Skip",
@@ -46,15 +48,15 @@
         "title": "Flip through, then pull one out.",
         "body": "**Scroll** to flip through the crate. The album in front slides out so you can read its title. **Click** it to open the case: the CD comes out and the liner notes tell the full story, what I worked on, the roles I held, and what came of it.",
         "bodyTouch": "**Swipe** to flip through the crate. The album in front slides out so you can read its title. **Tap** it to open the case: the CD comes out and the liner notes tell the full story, what I worked on, the roles I held, and what came of it.",
-        "note": "Arrow keys and Enter work too.",
-        "noteTouch": ""
+        "note": "Arrow keys and Enter work too. Click the open case, or press Esc, to put it back.",
+        "noteTouch": "Tap the open case to put it back."
       },
       {
         "art": "shortcuts",
         "eyebrow": "Shortcuts",
         "title": "Jump to what you're looking for.",
         "items": [
-          "**Section tabs** sticking out of the crate, and the buttons in the corner, narrow it to Experience, Clubs, Education or Off the record.",
+          "**Section dividers** in the crate, and the buttons in the corner, narrow it to Experience, Clubs, Education or Off the record. Click or tap outside the albums to see everything again.",
           "**Index** shows everything as a list, with search.",
           "**Recap** is a quick story-style tour, about a minute long."
         ]
@@ -63,8 +65,8 @@
         "art": "sound",
         "eyebrow": "Before you press play",
         "title": "Turn it up, if you like.",
-        "body": "The **Sound** button at the top adds soft lofi music and quiet effects. Both stay off until you turn them on. On the crate you'll also find my current song pick, plus one from a visitor like you.",
-        "bodyTouch": "The **Sound** button at the top adds soft lofi music and quiet effects. Both stay off until you turn them on. On the About page you'll also find my current song pick, plus one from a visitor like you.",
+        "body": "The **Sound** button at the top adds soft lofi music and quiet effects. Both stay off until you turn them on. Pinned in the corner by the crate you'll find my current song pick, plus one from a visitor like you.",
+        "bodyTouch": "The **Sound** button at the top adds soft lofi music and quiet effects. Both stay off until you turn them on. The **Notes** pad by the crate holds my current song pick, plus one from a visitor like you.",
         "note": "Every detail here, from the crate to the sound, was designed and built by me."
       }
     ]
@@ -160,5 +162,6 @@
       }
     ]
   },
-  "footer": "© 2026 James Shin · New York"
+  "_footerHelp": "{year} becomes the current year automatically.",
+  "footer": "© {year} James Shin · New York"
 }

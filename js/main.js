@@ -16,7 +16,7 @@ import { openRecap, closeRecap } from './recap.js';
 import { openPlaces, closePlaces } from './places-map.js';
 import { initSound } from './sound.js';
 import { initShelfCode } from './shelf.js';
-import { setReturn, hasReturn } from './handoff.js';
+import { setReturn, hasReturn, setCameFrom } from './handoff.js';
 import { maybeOnboard, openOnboarding } from './onboarding.js';
 
 const view = document.getElementById('view');
@@ -53,12 +53,14 @@ function renderHeader() {
   document.getElementById('skip-link')?.addEventListener('click', () => main.focus());
 }
 
-function setActiveNav(route) {
-  const name = route.name === 'liner' ? route.id : route.name === 'home' ? 'home' : route.name;
+function markNav(name) {
   document.querySelectorAll('[data-nav]').forEach(n => {
     if (n.dataset.nav === name) n.setAttribute('aria-current', 'page');
     else n.removeAttribute('aria-current');
   });
+}
+function setActiveNav(route) {
+  markNav(route.name === 'liner' ? route.id : route.name === 'home' ? 'home' : route.name);
   document.documentElement.dataset.view = route.name === 'home' ? 'crate' : route.name;
 }
 
@@ -69,6 +71,7 @@ let lastLiner = null;   // the album whose liner page is showing (so leaving it 
 function renderPage(route) {
   // Leaving a liner page for the crate by any route (Back button, brand pill): the crate plays the case home.
   if (route.name === 'home' && lastLiner && !hasReturn()) setReturn(lastLiner);
+  if (route.name === 'liner') setCameFrom(currentPageKey === 'home' ? (document.querySelector('.cr')?.dataset.mode ?? 'crate') : null);
   lastLiner = route.name === 'liner' ? route.id : null;
   clear(view);
   view.dataset.view = route.name;
@@ -89,7 +92,7 @@ function handleRoute(route) {
   if (route.modal) {
     modalFromPage = currentPageKey !== null;
     if (!currentPageKey) renderPage({ name: 'home', mode: 'crate', key: 'home' });
-    if (route.name === 'recap') { closePlaces(); openRecap({ onClose: leaveModal }); }
+    if (route.name === 'recap') { closePlaces(); openRecap({ onClose: leaveModal }); markNav('recap'); }   // the page behind keeps its view
     else { closeRecap(); openPlaces(route.category, { onClose: leaveModal }); }
     return;
   }

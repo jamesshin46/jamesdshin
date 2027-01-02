@@ -23,6 +23,12 @@ export function takeReturn() {
 }
 export const hasReturn = () => !!returning;
 
+/* Which home view ('crate' | 'index') the liner page showing now was opened from, or null (deep
+   link, Up next). Closing the album steps back in history to it, so Back never reopens the album. */
+let from = null;
+export const setCameFrom = v => (from = v);
+export const cameFrom = () => from;
+
 /** The handoff for this item, if it was set in the last couple of seconds (else null). Consumed once. */
 export function takeHandoff(key) {
   const h = pending;
